@@ -4,6 +4,7 @@ import { MAX_SIZE_MB, UPLOAD_DIR } from './middleware/upload.js';
 import authRouter from './routes/auth.js';
 import categoriesRouter from './routes/categories.js';
 import eventsRouter from './routes/events.js';
+import usersRouter from './routes/users.js';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/events', eventsRouter);
+app.use('/api/users', usersRouter);
 
 // Jei toks API adresas neegzistuoja
 app.use('/api', (req, res) => {
