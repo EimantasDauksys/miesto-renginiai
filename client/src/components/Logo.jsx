@@ -1,4 +1,4 @@
-const GOLD = '#a87718';
+const GOLD = 'var(--bs-primary)'; // auksinė iš theme.css, skiriasi dieną ir naktį
 
 // Logotipas: raidė O yra laikrodis, rodantis 19:00 - "vakarop" reiškia "artėjant vakarui"
 export default function Logo() {

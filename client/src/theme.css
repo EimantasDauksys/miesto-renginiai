@@ -1,0 +1,62 @@
+/* Spalvos. Keičiami Bootstrap kintamieji, todėl persidažo visi puslapiai iš karto. */
+
+/* Diena */
+[data-bs-theme='light'] {
+  --bs-body-bg: #fbf7ee;
+  --bs-body-color: #2a2217;
+  --bs-secondary-color: #6f634c;
+  --bs-border-color: #e6dcc6;
+  --bs-primary: #94660f;
+  --bs-link-color-rgb: 148, 102, 15;
+  --bs-link-hover-color-rgb: 107, 72, 8;
+  --card-bg: #fff;
+  --on-primary: #fff;
+  --primary-hover: #7a530b;
+}
+
+/* Naktis */
+[data-bs-theme='dark'] {
+  --bs-body-bg: #15120d;
+  --bs-body-color: #f5efe2;
+  --bs-secondary-color: #b3a88f;
+  --bs-border-color: #3a3122;
+  --bs-primary: #e0b252;
+  --bs-link-color-rgb: 224, 178, 82;
+  --bs-link-hover-color-rgb: 240, 203, 125;
+  --card-bg: #201b13;
+  --on-primary: #1d1608;
+  --primary-hover: #f0cb7d;
+}
+
+/* Mygtukai turi savo kintamuosius */
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary-hover);
+  --bs-btn-hover-border-color: var(--primary-hover);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-hover);
+  --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-disabled-color: var(--on-primary);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-border-color: var(--bs-border-color);
+}
+
+.form-control,
+.form-select,
+.list-group-item {
+  background-color: var(--card-bg);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-link-color-rgb), 0.25);
+}

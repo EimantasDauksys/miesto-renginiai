@@ -1,10 +1,14 @@
 <!doctype html>
-<html lang="lt">
+<html lang="lt" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>VakarOP.lt – miesto renginiai</title>
+    <script>
+      // Prieš rodant puslapį pritaikoma įsiminta tema, kad jis nesumirksėtų
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.bsTheme = 'light';
+    </script>
   </head>
   <body>
     <div id="root"></div>
