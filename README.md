@@ -76,7 +76,7 @@ MongoDB duomenų bazė `miesto_renginiai`, trys kolekcijos:
 |---|---|
 | `users` | `name`, `email` (unikalus), `passwordHash` (slaptažodžio maiša (bcrypt), pats slaptažodis nesaugomas), `role` (`user` / `admin`), `blocked` |
 | `categories` | `name` (unikalus) |
-| `events` | `title`, `description`, `category` → `categories`, `date`, `place`, `photo` (failo vardas), `author` → `users`, `status` (`pending` / `approved` / `blocked`), `rating`, `voters` |
+| `events` | `title`, `description`, `price`, `category` → `categories`, `date`, `place`, `photo` (failo vardas), `author` → `users`, `status` (`pending` / `approved` / `blocked`), `rating`, `voters` |
 
 Vienas vartotojas gali turėti daug renginių, viena kategorija – daug renginių.
 
@@ -88,6 +88,7 @@ Vienas vartotojas gali turėti daug renginių, viena kategorija – daug rengini
 | POST | `/api/auth/login` | visi | Prisijungimas, grąžina žetoną (JWT) |
 | GET | `/api/auth/me` | prisijungę | Kas prisijungęs |
 | GET | `/api/events?category=&from=&to=` | visi | Patvirtinti renginiai, paieška |
+| GET | `/api/events/:id` | visi | Vieno renginio informacija |
 | POST / DELETE | `/api/events/:id/rate` | visi | Įvertinti / atšaukti įvertinimą |
 | GET | `/api/events/manage` | prisijungę | Savo renginiai, administratoriui – visi |
 | POST | `/api/events` | prisijungę | Pridėti renginį |

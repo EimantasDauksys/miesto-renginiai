@@ -3,7 +3,8 @@ import mongoose from 'mongoose';
 // Renginiai. "ref" - ryšys su kita kolekcija (kaip foreign key SQL bazėje).
 const eventSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 150 },
-  description: { type: String, trim: true, maxlength: 300, default: '' }, // neprivalomas
+  description: { type: String, trim: true, maxlength: 2000, default: '' }, // neprivalomas
+  price: { type: Number, min: 0, default: null }, // eurais: 0 - nemokamai, null - nenurodyta
   category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
   date: { type: Date, required: true }, // renginio data ir laikas
   place: { type: String, required: true, trim: true, maxlength: 150 },

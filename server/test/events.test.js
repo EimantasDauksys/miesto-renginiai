@@ -59,7 +59,10 @@ test('blogai užpildytas renginys neįrašomas', async () => {
   assert.equal(blank.status, 400);
   assert.deepEqual(Object.keys((await blank.json()).errors).sort(), ['category', 'date', 'photo', 'place', 'title']);
 
-  assert.equal((await send('POST', user, '', form({ description: 'a'.repeat(301) }))).status, 400); // per ilgas aprašymas
+  assert.equal((await send('POST', user, '', form({ description: 'a'.repeat(2001) }))).status, 400); // per ilgas aprašymas
+  for (const price of ['-5', 'abc', '1.234', '1e3']) {
+    assert.equal((await send('POST', user, '', form({ price }))).status, 400);
+  }
   assert.equal((await send('POST', user, '', form({ date: '2020-01-01' }))).status, 400); // praėjęs laikas
   assert.equal((await send('POST', user, '', form({ category: user.id }))).status, 400); // nėra kategorijos
   assert.equal((await send('POST', user, '', form({}, new Blob(['<script>'], { type: 'text/html' })))).status, 400); // ne nuotrauka
@@ -97,9 +100,11 @@ test('renginį keičia tik autorius arba administratorius', async () => {
   await Event.updateOne({ _id: event._id }, { status: 'approved' });
   assert.equal((await send('PUT', admin, eventPath, form({ title: 'Admino tekstas' }, null))).status, 200);
   assert.equal(await status(), 'approved');
-  const changed = await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas', description: 'Apie renginį' }))).json();
+  const changed = await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas', description: 'Apie renginį', price: '12.50' }))).json();
   assert.equal(changed.title, 'Naujas tekstas');
   assert.equal(changed.description, 'Apie renginį');
+  assert.equal(changed.price, 12.5);
+  assert.equal((await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas', price: '' }, null))).json()).price, null); // kaina neprivaloma
   assert.equal(await status(), 'pending');
 
   // Sena nuotrauka ištrinta, nauja yra
@@ -153,6 +158,21 @@ test('viešoje paieškoje rodomi tik patvirtinti būsimi renginiai', async () =>
   assert.equal((await send('GET', null, '?category=x')).status, 400);
   assert.equal((await send('GET', null, `?category=${sportas.id}&category=${category.id}`)).status, 400);
   assert.equal((await send('GET', null, '?from=rytoj')).status, 400);
+});
+
+test('vieno renginio puslapis rodo tik patvirtintą renginį', async () => {
+  const approved = await Event.findOne({ title: 'Vėlesnis' });
+  const event = await (await send('GET', null, `/${approved.id}`)).json();
+  assert.equal(event.title, 'Vėlesnis');
+  assert.equal(event.rated, false);
+  assert.ok(event.category.name);
+  assert.equal('author' in event || 'voters' in event, false);
+
+  for (const title of ['Laukia', 'Blokuotas']) {
+    const hidden = await Event.findOne({ title });
+    assert.equal((await send('GET', null, `/${hidden.id}`)).status, 404);
+  }
+  assert.equal((await send('GET', null, '/blogas-id')).status, 404);
 });
 
 test('žvaigždutė prideda po vieną prie reitingo', async () => {

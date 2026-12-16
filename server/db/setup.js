@@ -34,15 +34,21 @@ for (const name of ['Koncertas', 'Sportas', 'Teatras', 'Paroda', 'Šventė']) {
 
 // Pavyzdiniai renginiai. Data skaičiuojama nuo šiandien, kad paleidus bet kada jie būtų būsimi.
 const events = [
-  { title: 'Kalėdų mugė', description: 'Karštas vynas, meduoliai ir vietinių meistrų dovanos po didžiąja miesto egle.', category: 'Šventė', inDays: 5, time: 11, place: 'Rotušės aikštė', photo: 'muge.jpg' },
-  { title: 'Žiemos vakaro simfonija', description: 'Styginių orkestras groja žiemos klasiką. Vakaras visai šeimai.', category: 'Koncertas', inDays: 6, time: 19, place: 'Miesto filharmonija', photo: 'smuikai.jpg' },
-  { title: 'Šešėlių spektaklis', description: 'Istorija be žodžių: tik šviesa, muzika ir šokėjų siluetai ant raudono ekrano.', category: 'Teatras', inDays: 9, time: 18, place: 'Dramos teatras', photo: 'teatras.jpg' },
-  { title: 'Miesto menininkų paroda', description: 'Tapyba ir grafika, sukurta mūsų mieste. Autoriai darbus pristatys patys.', category: 'Paroda', inDays: 11, time: 12, place: 'Meno galerija', photo: 'paroda.jpg' },
-  { title: 'Džiazo vakaras', description: 'Gyvas saksofonas, jaukios šviesos ir improvizacijos iki vidurnakčio.', category: 'Koncertas', inDays: 13, time: 20, place: 'Senamiesčio klubas', photo: 'dziazas.jpg' },
-  { title: 'Bėgimas per miestą', description: 'Dešimt kilometrų pagrindinėmis gatvėmis. Bėgti gali ir pradedantieji.', category: 'Sportas', inDays: 18, time: 10, place: 'Centrinis prospektas', photo: 'begimas.jpg' },
+  { title: 'Kalėdų mugė', price: 0, category: 'Šventė', inDays: 5, time: 11, place: 'Rotušės aikštė', photo: 'muge.jpg',
+    description: 'Karštas vynas, meduoliai ir vietinių meistrų dovanos po didžiąja miesto egle.\n\nVaikams veiks karuselė, o vakare eglės papėdėje skambės kalėdinės giesmės. Mugė dirba iki 21 valandos.' },
+  { title: 'Žiemos vakaro simfonija', price: 25, category: 'Koncertas', inDays: 6, time: 19, place: 'Miesto filharmonija', photo: 'smuikai.jpg',
+    description: 'Styginių orkestras groja žiemos klasiką. Vakaras visai šeimai.\n\nKoncertas trunka apie dvi valandas su viena pertrauka. Salės durys atidaromos likus pusvalandžiui iki pradžios.' },
+  { title: 'Šešėlių spektaklis', price: 18, category: 'Teatras', inDays: 9, time: 18, place: 'Dramos teatras', photo: 'teatras.jpg',
+    description: 'Istorija be žodžių: tik šviesa, muzika ir šokėjų siluetai ant raudono ekrano.\n\nSpektaklis trunka 70 minučių, be pertraukos. Rekomenduojama nuo 7 metų.' },
+  { title: 'Miesto menininkų paroda', price: 5, category: 'Paroda', inDays: 11, time: 12, place: 'Meno galerija', photo: 'paroda.jpg',
+    description: 'Tapyba ir grafika, sukurta mūsų mieste. Autoriai darbus pristatys patys.\n\nAtidarymo dieną vyks nemokama ekskursija po parodą, o po jos bus galima pasikalbėti su menininkais.' },
+  { title: 'Džiazo vakaras', price: 15, category: 'Koncertas', inDays: 13, time: 20, place: 'Senamiesčio klubas', photo: 'dziazas.jpg',
+    description: 'Gyvas saksofonas, jaukios šviesos ir improvizacijos iki vidurnakčio.\n\nVietų skaičius ribotas. Veikia baras, renginys skirtas lankytojams nuo 18 metų.' },
+  { title: 'Bėgimas per miestą', price: 12.5, category: 'Sportas', inDays: 18, time: 10, place: 'Centrinis prospektas', photo: 'begimas.jpg',
+    description: 'Dešimt kilometrų pagrindinėmis gatvėmis. Bėgti gali ir pradedantieji.\n\nNumeriai atsiimami nuo 8 valandos prie starto. Finiše visų laukia medalis ir karšta arbata.' },
 ];
 const author = await User.findOne({ email: USER_EMAIL });
-for (const { title, description, category, inDays, time, place, photo } of events) {
+for (const { title, description, price, category, inDays, time, place, photo } of events) {
   if (await Event.exists({ title })) continue;
   const date = new Date();
   date.setDate(date.getDate() + inDays);
@@ -50,6 +56,7 @@ for (const { title, description, category, inDays, time, place, photo } of event
   await Event.create({
     title,
     description,
+    price,
     place,
     date,
     category: await Category.findOne({ name: category }),

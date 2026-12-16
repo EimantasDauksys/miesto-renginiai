@@ -9,6 +9,9 @@ import { validateEvent } from '../validation.js';
 
 const router = Router();
 
+// Laukai, kuriuos mato visi. Kas autorius, viešai nerodom.
+const PUBLIC_FIELDS = 'title description price category date place photo rating';
+
 // Slapukas su atsitiktiniu numeriu: pagal jį atpažįstam naršyklę, bet ne žmogų
 function getVisitor(req, res) {
   const known = req.headers.cookie?.match(/(?:^|; )lankytojas=([\w-]{36})(?:;|$)/)?.[1];
@@ -71,7 +74,7 @@ router.get('/', async (req, res) => {
   // populate vietoj kategorijos id įdeda jos pavadinimą (kaip JOIN SQL bazėje).
   // shortcut: grąžinami visi renginiai, kai jų bus šimtai - reikės puslapiavimo.
   const events = await Event.find(filter)
-    .select('title description category date place photo rating') // kas autorius, viešai nerodom
+    .select(PUBLIC_FIELDS)
     .populate('category', 'name')
     .sort('date');
 
@@ -91,6 +94,20 @@ router.get('/manage', requireAuth, async (req, res) => {
   res.json(events);
 });
 
+// GET /api/events/:id - vieno patvirtinto renginio informacija, prisijungti nereikia.
+// Turi būti po /manage, kitaip žodis "manage" būtų palaikytas renginio id.
+router.get('/:id', async (req, res) => {
+  const { id } = req.params;
+  const event = mongoose.isValidObjectId(id)
+    ? await Event.findOne({ _id: id, status: 'approved' }).select(PUBLIC_FIELDS).populate('category', 'name')
+    : null;
+  if (!event) {
+    return res.status(404).json({ message: 'Renginys nerastas' });
+  }
+  const rated = Boolean(await Event.exists({ _id: id, voters: getVisitor(req, res) }));
+  res.json({ ...event.toObject(), rated });
+});
+
 // POST /api/events - naujas renginys (tik prisijungęs vartotojas)
 router.post('/', requireAuth, uploadPhoto, async (req, res) => {
   const errors = await checkForm(req);
@@ -98,10 +115,11 @@ router.post('/', requireAuth, uploadPhoto, async (req, res) => {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
-  const { title, description, category, date, place } = req.body;
+  const { title, description, price, category, date, place } = req.body;
   const event = await Event.create({
     title,
     description,
+    price,
     category,
     date,
     place,
@@ -121,8 +139,8 @@ router.put('/:id', requireAuth, requireOwner, uploadPhoto, async (req, res) => {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
-  const { title, description, category, date, place } = req.body;
-  event.set({ title, description, category, date, place });
+  const { title, description, price, category, date, place } = req.body;
+  event.set({ title, description, price, category, date, place });
   // Vartotojo pakeistą renginį administratorius turi patvirtinti iš naujo.
   // Kitaip būtų galima gauti patvirtinimą ir tada įrašyti bet ką.
   if (req.user.role !== 'admin') event.status = 'pending';
