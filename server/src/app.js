@@ -1,4 +1,5 @@
 import express from 'express';
+import authRouter from './routes/auth.js';
 
 const app = express();
 
@@ -9,6 +10,9 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+// API maršrutai
+app.use('/api/auth', authRouter);
 
 // Jei toks API adresas neegzistuoja
 app.use('/api', (req, res) => {
