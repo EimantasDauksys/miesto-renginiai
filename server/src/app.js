@@ -1,5 +1,6 @@
 import express from 'express';
 import authRouter from './routes/auth.js';
+import categoriesRouter from './routes/categories.js';
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.get('/api/health', (req, res) => {
 
 // API maršrutai
 app.use('/api/auth', authRouter);
+app.use('/api/categories', categoriesRouter);
 
 // Jei toks API adresas neegzistuoja
 app.use('/api', (req, res) => {
