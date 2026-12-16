@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Logo from './Logo.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -9,10 +9,14 @@ export default function Layout() {
   const { user, loading, logout } = useAuth();
   const [open, setOpen] = useState(false); // ar telefone išskleistas meniu
   const close = () => setOpen(false);
+  const isHome = useLocation().pathname === '/'; // pradiniame puslapyje meniu guli ant nuotraukos
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      <nav className="navbar navbar-expand-md border-bottom mb-4">
+      <nav
+        className={`navbar navbar-expand-md ${isHome ? `navbar-over ${open ? 'open' : ''}` : 'border-bottom'}`}
+        data-bs-theme={isHome ? 'dark' : undefined}
+      >
         <div className="container">
           <Link className="navbar-brand" to="/" onClick={close}><Logo /></Link>
           <button
@@ -49,11 +53,15 @@ export default function Layout() {
           </div>
         </div>
       </nav>
-      <main className="container pb-5">
+      <main className={isHome ? '' : 'container py-4'}>
         <Outlet />
       </main>
-      <footer className="mt-auto text-center text-body-secondary small">
-        <p className="border-top py-3 mb-0">VakarOP.lt – visi miesto renginiai vienoje vietoje</p>
+      <footer className="mt-auto border-top">
+        <div className="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-4 text-body-secondary small">
+          <Logo />
+          <span>Visi miesto renginiai vienoje vietoje</span>
+          <span>Nuotraukos: Colin Lloyd, Krys Amon (Unsplash)</span>
+        </div>
       </footer>
     </div>
   );

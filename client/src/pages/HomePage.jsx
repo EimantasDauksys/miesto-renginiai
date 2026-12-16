@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useApi } from '../api.js';
 import EventCard from '../components/EventCard.jsx';
 
@@ -6,11 +7,17 @@ export default function HomePage() {
   const { data: events, error } = useApi('/events');
   return (
     <>
-      <header className="hero mb-4">
-        <h1 className="display-5 fw-bold">Kas mieste vakarop?</h1>
-        <p className="fs-5 mb-0">Koncertai, parodos, sportas ir šventės – viskas vienoje vietoje.</p>
+      <header className="hero" data-bs-theme="dark">
+        <div className="hero-photo hero-day" />
+        <div className="hero-photo hero-night" />
+        <div className="container">
+          <h1>Kas mieste<br />vakarop?</h1>
+          <p>Koncertai, parodos, sportas ir šventės. Rask, kur eiti šiandien, arba pakviesk miestą į savo renginį.</p>
+          <Link className="btn btn-primary btn-lg" to="/admin/naujas">Paskelbti renginį</Link>
+        </div>
       </header>
 
+      <section className="container py-5">
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
       {!events && !error && <p>Kraunama...</p>}
       {events?.length === 0 && <p>Artimiausių renginių dar nėra.</p>}
@@ -19,6 +26,7 @@ export default function HomePage() {
           <div className="col" key={event._id}><EventCard event={event} /></div>
         ))}
       </div>
+      </section>
     </>
   );
 }

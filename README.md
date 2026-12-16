@@ -20,5 +20,5 @@ WEB programa, kurioje miesto gyventojai ir svečiai randa informaciją apie mies
 
 Svetainės fono nuotraukos iš [Unsplash](https://unsplash.com/license) (nemokama licencija):
 
-- Pradinis puslapis – [Yvette de Wit](https://unsplash.com/photos/stage-light-front-of-audience-NYrVisodQ2M)
+- Pradinis puslapis – Colin Lloyd: [diena](https://unsplash.com/photos/people-gathering-on-concert-during-daytime-eiQqGBAMgIE), [vakaras](https://unsplash.com/photos/people-watching-concert-during-daytime-8H72wMWxj90)
 - Prisijungimas ir registracija – [Krys Amon](https://unsplash.com/photos/people-in-front-of-stage-vn8Falk7JbU)
