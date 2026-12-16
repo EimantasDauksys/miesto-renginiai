@@ -119,3 +119,31 @@ test('renginį trina tik autorius arba administratorius', async () => {
   assert.equal((await fetch(`${base}/uploads/${first.photo}`)).status, 404); // nuotrauka irgi ištrinta
   assert.equal((await send('DELETE', admin, `/${second._id}`)).status, 204);
 });
+
+test('viešoje paieškoje rodomi tik patvirtinti būsimi renginiai', async () => {
+  await Event.deleteMany();
+  const sportas = await Category.create({ name: 'Sportas' });
+  const common = { place: 'Kaunas', photo: 'x.jpg', author: user._id, status: 'approved' };
+  await Event.create([
+    { ...common, title: 'Vėlesnis', category: category._id, date: '2099-03-01' },
+    { ...common, title: 'Ankstesnis', category: sportas._id, date: '2099-01-01' },
+    { ...common, title: 'Praėjęs', category: category._id, date: '2020-01-01' },
+    { ...common, title: 'Laukia', category: category._id, date: '2099-01-01', status: 'pending' },
+    { ...common, title: 'Blokuotas', category: category._id, date: '2099-01-01', status: 'blocked' },
+  ]);
+  const search = async (query) => (await (await send('GET', null, query)).json()).map((event) => event.title);
+
+  assert.deepEqual(await search(''), ['Ankstesnis', 'Vėlesnis']);
+  assert.deepEqual(await search(`?category=${sportas.id}`), ['Ankstesnis']);
+  assert.deepEqual(await search('?from=2099-02-01'), ['Vėlesnis']);
+  assert.deepEqual(await search('?to=2099-02-01'), ['Ankstesnis']);
+  assert.deepEqual(await search(`?category=${sportas.id}&from=2099-02-01`), []);
+
+  const [event] = await (await send('GET', null)).json();
+  assert.equal(event.category.name, 'Sportas');
+  assert.equal(event.author, undefined);
+
+  assert.equal((await send('GET', null, '?category=x')).status, 400);
+  assert.equal((await send('GET', null, `?category=${sportas.id}&category=${category.id}`)).status, 400);
+  assert.equal((await send('GET', null, '?from=rytoj')).status, 400);
+});

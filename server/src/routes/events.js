@@ -38,6 +38,34 @@ async function requireOwner(req, res, next) {
   next();
 }
 
+// GET /api/events?category=&from=&to= - vieša paieška, prisijungti nereikia
+router.get('/', async (req, res) => {
+  const { category, from, to } = req.query;
+
+  // Viešai rodomi tik patvirtinti renginiai. Nenurodžius laiko - tik būsimi.
+  const filter = { status: 'approved', date: { $gte: new Date() } };
+
+  if (category) {
+    if (typeof category !== 'string' || !mongoose.isValidObjectId(category)) {
+      return res.status(400).json({ message: 'Neteisinga kategorija' });
+    }
+    filter.category = category;
+  }
+  if (from) filter.date.$gte = new Date(from); // nuo kada
+  if (to) filter.date.$lte = new Date(to); // iki kada
+  if (Object.values(filter.date).some((date) => Number.isNaN(date.getTime()))) {
+    return res.status(400).json({ message: 'Neteisinga data' });
+  }
+
+  // populate vietoj kategorijos id įdeda jos pavadinimą (kaip JOIN SQL bazėje).
+  // shortcut: grąžinami visi renginiai, kai jų bus šimtai - reikės puslapiavimo.
+  const events = await Event.find(filter)
+    .select('title category date place photo rating') // kas autorius, viešai nerodom
+    .populate('category', 'name')
+    .sort('date');
+  res.json(events);
+});
+
 // POST /api/events - naujas renginys (tik prisijungęs vartotojas)
 router.post('/', requireAuth, uploadPhoto, async (req, res) => {
   const errors = await checkForm(req);
