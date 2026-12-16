@@ -160,13 +160,13 @@ test('žvaigždutė prideda po vieną prie reitingo', async () => {
   // 10 žmonių paspaudžia vienu metu
   await Promise.all(Array.from({ length: 10 }, () => send('POST', null, `/${approved.id}/rate`)));
   assert.equal((await Event.findById(approved.id)).rating, 10);
-  assert.deepEqual(await (await send('POST', null, `/${approved.id}/rate`)).json(), { rating: 11 });
+  assert.deepEqual(await (await send('POST', null, `/${approved.id}/rate`)).json(), { rating: 11, rated: true });
 
   // Ta pati naršyklė (tas pats slapukas) antrą kartą įvertinti negali
   const page = await fetch(url); // slapuką gauna atidarius puslapį
   const headers = { Cookie: page.headers.get('set-cookie').split(';')[0] };
-  const presses = await Promise.all([1, 2, 3].map(() => fetch(`${url}/${approved.id}/rate`, { method: 'POST', headers })));
-  assert.deepEqual(presses.map(({ status }) => status).sort(), [200, 409, 409]);
+  const press = (method) => Promise.all([1, 2, 3].map(() => fetch(`${url}/${approved.id}/rate`, { method, headers })));
+  await press('POST');
   assert.equal((await Event.findById(approved.id)).rating, 12);
 
   // Sąraše pažymima, kas jau įvertinta, o pats balsavusiųjų sąrašas nerodomas
@@ -174,6 +174,13 @@ test('žvaigždutė prideda po vieną prie reitingo', async () => {
   assert.equal((await find({ headers })).rated, true);
   assert.equal((await find()).rated, false);
   assert.equal('voters' in (await find()), false);
+
+  // Savo įvertinimą galima atšaukti, bet tik vieną kartą, svetimi balsai lieka
+  await press('DELETE');
+  assert.equal((await Event.findById(approved.id)).rating, 11);
+  assert.equal((await find({ headers })).rated, false);
+  await fetch(`${url}/${approved.id}/rate`, { method: 'DELETE' });
+  assert.equal((await Event.findById(approved.id)).rating, 11);
 
   assert.equal((await send('POST', null, `/${pending.id}/rate`)).status, 404);
   assert.equal((await send('POST', null, '/blogas-id/rate')).status, 404);

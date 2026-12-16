@@ -151,25 +151,29 @@ router.delete('/:id', requireAuth, requireOwner, async (req, res) => {
   res.status(204).end();
 });
 
-// POST /api/events/:id/rate - paspausta žvaigždutė (gali visi, vertinami tik patvirtinti renginiai).
-// Iš vienos naršyklės tą patį renginį galima įvertinti tik kartą.
-router.post('/:id/rate', async (req, res) => {
+// Uždeda arba nuima žvaigždutę. Vertinti gali visi, bet tik patvirtintus renginius ir iš vienos naršyklės tik kartą.
+async function rate(req, res, add) {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id) || !(await Event.exists({ _id: id, status: 'approved' }))) {
+  const visitor = getVisitor(req, res);
+  if (!mongoose.isValidObjectId(id)) {
     return res.status(404).json({ message: 'Renginys nerastas' });
   }
 
-  const visitor = getVisitor(req, res);
-  // Patikrinimas ir +1 atliekami vienu veiksmu duomenų bazėje, todėl greitai spaudant dukart balsas neprisideda
-  const event = await Event.findOneAndUpdate(
-    { _id: id, voters: { $ne: visitor } },
-    { $inc: { rating: 1 }, $push: { voters: visitor } },
-    { returnDocument: 'after' },
+  // Patikrinimas ir skaičiaus pakeitimas atliekami vienu veiksmu duomenų bazėje,
+  // todėl net greitai spaudant tas pats balsas neprisideda ir neatsiima dukart
+  await Event.updateOne(
+    { _id: id, status: 'approved', voters: add ? { $ne: visitor } : visitor },
+    { $inc: { rating: add ? 1 : -1 }, [add ? '$push' : '$pull']: { voters: visitor } },
   );
+  const event = await Event.findOne({ _id: id, status: 'approved' });
   if (!event) {
-    return res.status(409).json({ message: 'Šį renginį jau įvertinote' });
+    return res.status(404).json({ message: 'Renginys nerastas' });
   }
-  res.json({ rating: event.rating });
-});
+  res.json({ rating: event.rating, rated: add });
+}
+
+// POST /api/events/:id/rate - įvertinti, DELETE - atšaukti savo įvertinimą
+router.post('/:id/rate', (req, res) => rate(req, res, true));
+router.delete('/:id/rate', (req, res) => rate(req, res, false));
 
 export default router;
