@@ -194,6 +194,7 @@ h2 {
 }
 
 .event-card {
+  position: relative; /* kad nuoroda apimtų visą kortelę, bet neišeitų už jos */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -259,6 +260,16 @@ h2 {
   line-height: 1.05;
 }
 
+.event-info h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.event-card:has(h2 a:focus-visible) {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 3px;
+}
+
 .event-info p {
   margin: 0;
   color: var(--bs-secondary-color);
@@ -271,6 +282,8 @@ h2 {
 }
 
 .event-rating {
+  position: relative;
+  z-index: 2; /* žvaigždutė virš kortelės nuorodos */
   align-self: center;
   text-align: center;
 }
@@ -392,9 +405,59 @@ h2 {
   border-color: var(--bs-primary);
 }
 
-.event-info .event-description {
-  margin-top: 0.75rem;
-  color: var(--bs-body-color);
+/* Renginio puslapis: nuotrauka kairėje, informacija dešinėje, telefone - viena po kita */
+.event-page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.event-page > img {
+  width: 100%;
+  max-height: 40rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.event-page header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.event-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--bs-border-color);
+}
+
+.event-facts dt {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+}
+
+.event-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.event-description {
+  margin: 0;
+  white-space: pre-line; /* išlaiko autoriaus eilutes */
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 992px) {
+  .event-page {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+  }
 }
 
 .no-photo {

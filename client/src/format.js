@@ -2,6 +2,16 @@
 export const formatDate = (date) =>
   new Date(date).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' });
 
+// Pilna data, pvz. "2026 m. gruodžio 20 d., sekmadienis"
+export const formatLongDate = (date) => new Date(date).toLocaleDateString('lt-LT', { dateStyle: 'full' });
+
+// Kaina, pvz. "12,50 €". Tuščia reikšmė - autorius kainos nenurodė.
+export function formatPrice(price) {
+  if (price == null || price === '') return 'Nenurodyta';
+  if (Number(price) === 0) return 'Nemokamai';
+  return Number(price).toLocaleString('lt-LT', { style: 'currency', currency: 'EUR' });
+}
+
 // Renginio būsenos: [tekstas, Bootstrap spalva]
 export const STATUS = {
   pending: ['Laukia patvirtinimo', 'warning'],

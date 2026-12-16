@@ -6,6 +6,7 @@ import CategoriesPage from './pages/admin/CategoriesPage.jsx';
 import EventFormPage from './pages/admin/EventFormPage.jsx';
 import EventsPage from './pages/admin/EventsPage.jsx';
 import UsersPage from './pages/admin/UsersPage.jsx';
+import EventPage from './pages/EventPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 
@@ -15,6 +16,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/renginys/:id" element={<EventPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<EventsPage />} />
           {/* key - pereinant tarp puslapių forma sukuriama iš naujo, tuščia */}
