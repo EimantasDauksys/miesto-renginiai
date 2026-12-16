@@ -15,3 +15,10 @@ WEB programa, kurioje miesto gyventojai ir svečiai randa informaciją apie mies
 | Duomenų bazė | MongoDB (biblioteka Mongoose) |
 | Vartotojo sąsaja | React, Bootstrap |
 | Versijų valdymas | Git, GitHub |
+
+## Nuotraukos
+
+Svetainės fono nuotraukos iš [Unsplash](https://unsplash.com/license) (nemokama licencija):
+
+- Pradinis puslapis – [Yvette de Wit](https://unsplash.com/photos/stage-light-front-of-audience-NYrVisodQ2M)
+- Prisijungimas ir registracija – [Krys Amon](https://unsplash.com/photos/people-in-front-of-stage-vn8Falk7JbU)

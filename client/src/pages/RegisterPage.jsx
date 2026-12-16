@@ -29,15 +29,17 @@ export default function RegisterPage() {
   const fields = error?.fields ?? {};
   return (
     // noValidate - klaidas lietuviškai parodo mūsų serveris, ne naršyklė
-    <form onSubmit={handleSubmit} className="mx-auto" style={{ maxWidth: 400 }} noValidate>
-      <h1 className="h3 mb-3">Registracija</h1>
-      {error?.message && <div className="alert alert-danger" role="alert">{error.message}</div>}
-      <Field label="Vardas" name="name" autoComplete="name" error={fields.name} />
-      <Field label="El. paštas" name="email" type="email" autoComplete="email" error={fields.email} />
-      <Field label="Slaptažodis (bent 8 simboliai)" name="password" type="password" autoComplete="new-password" error={fields.password} />
-      <Field label="Pakartokite slaptažodį" name="repeat" type="password" autoComplete="new-password" error={fields.repeat} />
-      <button className="btn btn-primary w-100" disabled={sending}>Registruotis</button>
-      <p className="mt-3">Jau turite paskyrą? <Link to="/admin">Prisijungti</Link></p>
-    </form>
+    <div className="photo-page">
+      <form onSubmit={handleSubmit} noValidate>
+        <h1 className="h3 mb-3">Registracija</h1>
+        {error?.message && <div className="alert alert-danger" role="alert">{error.message}</div>}
+        <Field label="Vardas" name="name" autoComplete="name" error={fields.name} />
+        <Field label="El. paštas" name="email" type="email" autoComplete="email" error={fields.email} />
+        <Field label="Slaptažodis (bent 8 simboliai)" name="password" type="password" autoComplete="new-password" error={fields.password} />
+        <Field label="Pakartokite slaptažodį" name="repeat" type="password" autoComplete="new-password" error={fields.repeat} />
+        <button className="btn btn-primary w-100" disabled={sending}>Registruotis</button>
+        <p className="mt-3">Jau turite paskyrą? <Link to="/admin">Prisijungti</Link></p>
+      </form>
+    </div>
   );
 }

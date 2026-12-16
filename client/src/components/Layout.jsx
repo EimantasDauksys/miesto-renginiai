@@ -53,8 +53,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="mt-auto text-center text-body-secondary small">
-        <div className="skyline" />
-        <p className="py-3 mb-0">VakarOP.lt – visi miesto renginiai vienoje vietoje</p>
+        <p className="border-top py-3 mb-0">VakarOP.lt – visi miesto renginiai vienoje vietoje</p>
       </footer>
     </div>
   );

@@ -70,21 +70,34 @@
   font-weight: 600;
 }
 
-/* Pradinio puslapio viršus. Paveikslas tamsus ir dieną, ir naktį, todėl tekstas visada šviesus. */
+/* Pradinio puslapio viršus. Nuotrauka patamsinta ir dieną, ir naktį, todėl tekstas visada šviesus. */
 .hero {
-  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 420px;
   padding: 2.5rem;
   color: #f5efe2;
-  text-shadow: 0 1px 8px #15120d;
-  background: #15120d url('/hero.svg') right bottom / cover;
+  background: linear-gradient(to top, rgb(21 18 13 / 90%), rgb(21 18 13 / 10%) 70%), #15120d url('/hero.jpg') center / cover;
   border-radius: 1rem;
 }
 
-/* Miesto siluetas puslapio apačioje: forma iš paveikslo, spalva iš temos */
-.skyline {
-  height: 110px;
-  background: var(--bs-border-color);
-  mask: url('/skyline.svg') center bottom / auto 103% repeat-x;
+/* Prisijungimo ir registracijos langai: forma ant nuotraukos */
+.photo-page {
+  display: grid;
+  place-items: center;
+  min-height: 560px;
+  padding: 2rem 1rem;
+  background: #15120d url('/login.jpg') center / cover;
+  border-radius: 1rem;
+}
+
+.photo-page > form {
+  width: 100%;
+  max-width: 420px;
+  padding: 2rem;
+  background: var(--bs-body-bg);
+  border-radius: 1rem;
 }
 
 @media (max-width: 576px) {
