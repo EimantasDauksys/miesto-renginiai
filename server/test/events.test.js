@@ -74,3 +74,34 @@ test('vartotojo renginys laukia patvirtinimo, administratoriaus - rodomas iš ka
 
   assert.equal((await (await send('POST', admin, '', form())).json()).status, 'approved');
 });
+
+test('renginį keičia tik autorius arba administratorius', async () => {
+  const kitas = await User.create({ name: 'Petras', email: 'p@test.lt', passwordHash: 'x' });
+  const event = await (await send('POST', user, '', form())).json();
+  const eventPath = `/${event._id}`;
+  const status = async () => (await Event.findById(event._id)).status;
+
+  assert.equal((await send('PUT', null, eventPath, form())).status, 401);
+  assert.equal((await send('PUT', kitas, eventPath, form())).status, 403);
+  assert.equal((await send('PUT', user, '/blogas-id', form())).status, 404);
+  assert.equal((await send('PUT', user, eventPath, form({ title: '' }))).status, 400);
+  assert.equal((await send('PUT', user, eventPath, form({}, new Blob(['x'], { type: 'text/html' })))).status, 400);
+
+  // Administratoriaus pakeitimas būsenos nekeičia, vartotojo - grąžina tvirtinimui
+  await Event.updateOne({ _id: event._id }, { status: 'approved' });
+  assert.equal((await send('PUT', admin, eventPath, form({ title: 'Admino tekstas' }, null))).status, 200);
+  assert.equal(await status(), 'approved');
+  const changed = await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas' }))).json();
+  assert.equal(changed.title, 'Naujas tekstas');
+  assert.equal(await status(), 'pending');
+
+  // Sena nuotrauka ištrinta, nauja yra
+  assert.notEqual(changed.photo, event.photo);
+  assert.equal((await fetch(`${base}/uploads/${event.photo}`)).status, 404);
+  assert.equal((await fetch(`${base}/uploads/${changed.photo}`)).status, 200);
+
+  // Jau praėjusio renginio pavadinimą pataisyti galima, o perkelti į kitą praėjusį laiką - ne
+  await Event.updateOne({ _id: event._id }, { date: '2020-01-01T10:00:00Z' });
+  assert.equal((await send('PUT', user, eventPath, form({ date: '2020-01-01T10:00:00Z' }, null))).status, 200);
+  assert.equal((await send('PUT', user, eventPath, form({ date: '2021-01-01T10:00:00Z' }, null))).status, 400);
+});

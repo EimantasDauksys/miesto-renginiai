@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import multer from 'multer';
 
@@ -9,11 +9,14 @@ export const MAX_SIZE_MB = 5;
 // Leidžiami nuotraukų tipai ir failo galūnė, su kuria išsaugom
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-// Priima vieną failą iš formos lauko "photo". Netinkamo tipo failas ignoruojamas (req.file lieka tuščias).
+// Priima vieną failą iš formos lauko "photo". Netinkamo tipo failo nepriima ir pažymi req.wrongPhoto.
 export const uploadPhoto = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_SIZE_MB * 1024 * 1024 },
-  fileFilter: (req, file, cb) => cb(null, file.mimetype in TYPES),
+  fileFilter: (req, file, cb) => {
+    req.wrongPhoto = !(file.mimetype in TYPES);
+    cb(null, !req.wrongPhoto);
+  },
 }).single('photo');
 
 // Įrašo nuotrauką į uploads aplanką ir grąžina jos vardą.
@@ -23,3 +26,6 @@ export async function savePhoto(file) {
   await writeFile(path.join(UPLOAD_DIR, name), file.buffer);
   return name;
 }
+
+// Ištrina nebereikalingą nuotrauką. force - jei failo jau nėra, klaidos nebus.
+export const deletePhoto = (name) => rm(path.join(UPLOAD_DIR, name), { force: true });

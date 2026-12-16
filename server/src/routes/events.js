@@ -1,34 +1,83 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import Category from '../models/Category.js';
 import Event from '../models/Event.js';
 import { requireAuth } from '../middleware/auth.js';
-import { savePhoto, uploadPhoto } from '../middleware/upload.js';
+import { deletePhoto, savePhoto, uploadPhoto } from '../middleware/upload.js';
 import { validateEvent } from '../validation.js';
 
 const router = Router();
 
-// POST /api/events - naujas renginys (tik prisijungęs vartotojas)
-router.post('/', requireAuth, uploadPhoto, async (req, res) => {
+// Patikrina renginio formą. oldEvent - keičiamas renginys (naujam renginiui jo nėra).
+async function checkForm(req, oldEvent) {
   const data = req.body ?? {};
   const errors = validateEvent(data);
-  if (!errors.date && new Date(data.date) < new Date()) errors.date = 'Renginio laikas jau praėjo';
+
+  // Laikas turi būti ateityje. Keičiant seną renginį, jo paties laiką palikti galima.
+  const sameDate = oldEvent && Number(new Date(data.date)) === Number(oldEvent.date);
+  if (!errors.date && !sameDate && new Date(data.date) < new Date()) errors.date = 'Renginio laikas jau praėjo';
+
   if (!errors.category && !(await Category.exists({ _id: data.category }))) errors.category = 'Tokios kategorijos nėra';
-  if (!req.file) errors.photo = 'Įkelkite JPG, PNG arba WEBP nuotrauką';
+
+  // Naujam renginiui nuotrauka būtina, keičiant galima palikti seną
+  if (req.wrongPhoto || (!req.file && !oldEvent)) errors.photo = 'Įkelkite JPG, PNG arba WEBP nuotrauką';
+  return errors;
+}
+
+// Suranda renginį pagal id ir praleidžia tik jo autorių arba administratorių
+async function requireOwner(req, res, next) {
+  const { id } = req.params;
+  const event = mongoose.isValidObjectId(id) ? await Event.findById(id) : null;
+  if (!event) {
+    return res.status(404).json({ message: 'Renginys nerastas' });
+  }
+  if (req.user.role !== 'admin' && !event.author.equals(req.user._id)) {
+    return res.status(403).json({ message: 'Galite keisti tik savo renginius' });
+  }
+  req.event = event;
+  next();
+}
+
+// POST /api/events - naujas renginys (tik prisijungęs vartotojas)
+router.post('/', requireAuth, uploadPhoto, async (req, res) => {
+  const errors = await checkForm(req);
   if (Object.keys(errors).length) {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
+  const { title, category, date, place } = req.body;
   const event = await Event.create({
-    title: data.title,
-    category: data.category,
-    date: data.date,
-    place: data.place,
+    title,
+    category,
+    date,
+    place,
     photo: await savePhoto(req.file),
     author: req.user._id, // autorius imamas iš žetono, ne iš formos - svetimu vardu skelbti negalima
     // Vartotojo renginys laukia patvirtinimo, administratoriaus - rodomas iš karto
     status: req.user.role === 'admin' ? 'approved' : 'pending',
   });
   res.status(201).json(event);
+});
+
+// PUT /api/events/:id - renginio keitimas (tik autorius arba administratorius)
+router.put('/:id', requireAuth, requireOwner, uploadPhoto, async (req, res) => {
+  const { event } = req;
+  const errors = await checkForm(req, event);
+  if (Object.keys(errors).length) {
+    return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
+  }
+
+  const { title, category, date, place } = req.body;
+  event.set({ title, category, date, place });
+  // Vartotojo pakeistą renginį administratorius turi patvirtinti iš naujo.
+  // Kitaip būtų galima gauti patvirtinimą ir tada įrašyti bet ką.
+  if (req.user.role !== 'admin') event.status = 'pending';
+
+  const oldPhoto = event.photo;
+  if (req.file) event.photo = await savePhoto(req.file);
+  await event.save();
+  if (req.file) await deletePhoto(oldPhoto); // seną nuotrauką trinam tik sėkmingai išsaugoję naują
+  res.json(event);
 });
 
 export default router;
