@@ -15,6 +15,7 @@ export default function AdminLayout() {
         <ul className="nav nav-tabs mb-4">
           <li className="nav-item"><NavLink className="nav-link" to="/admin" end>Renginiai</NavLink></li>
           <li className="nav-item"><NavLink className="nav-link" to="/admin/kategorijos">Kategorijos</NavLink></li>
+          <li className="nav-item"><NavLink className="nav-link" to="/admin/vartotojai">Vartotojai</NavLink></li>
         </ul>
       )}
       <Outlet />

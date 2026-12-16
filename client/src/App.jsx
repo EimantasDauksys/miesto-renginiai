@@ -5,6 +5,7 @@ import AdminLayout from './pages/admin/AdminLayout.jsx';
 import CategoriesPage from './pages/admin/CategoriesPage.jsx';
 import EventFormPage from './pages/admin/EventFormPage.jsx';
 import EventsPage from './pages/admin/EventsPage.jsx';
+import UsersPage from './pages/admin/UsersPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="renginiai/:id" element={<EventFormPage key="keisti" />} />
           <Route element={<AdminOnly />}>
             <Route path="kategorijos" element={<CategoriesPage />} />
+            <Route path="vartotojai" element={<UsersPage />} />
           </Route>
         </Route>
         <Route path="/registracija" element={<RegisterPage />} />
