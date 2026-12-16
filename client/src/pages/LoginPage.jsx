@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import Field from '../components/Field.jsx';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const { state } = useLocation(); // čia ateina pranešimas po sėkmingos registracijos
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -15,6 +16,7 @@ export default function LoginPage() {
     setSending(true);
     try {
       await login(Object.fromEntries(new FormData(e.target)));
+      navigate('/admin', { replace: true, state: null }); // išvalom registracijos pranešimą
     } catch (err) {
       setError(err.message);
       setSending(false);
