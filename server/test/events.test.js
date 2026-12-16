@@ -25,9 +25,14 @@ before(async () => {
   url = `${base}/api/events`;
 });
 
-after(async () => {
-  // Ištrinam testų metu įkeltas nuotraukas
+// Ištrina visus testinius renginius kartu su jų nuotraukomis
+async function clearEvents() {
   for (const { photo } of await Event.find()) await rm(path.join(UPLOAD_DIR, photo), { force: true });
+  await Event.deleteMany();
+}
+
+after(async () => {
+  await clearEvents();
   await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
   server.close();
@@ -121,7 +126,7 @@ test('renginį trina tik autorius arba administratorius', async () => {
 });
 
 test('viešoje paieškoje rodomi tik patvirtinti būsimi renginiai', async () => {
-  await Event.deleteMany();
+  await clearEvents();
   const sportas = await Category.create({ name: 'Sportas' });
   const common = { place: 'Kaunas', photo: 'x.jpg', author: user._id, status: 'approved' };
   await Event.create([
