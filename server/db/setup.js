@@ -36,9 +36,9 @@ for (const name of ['Koncertas', 'Sportas', 'Teatras', 'Paroda', 'Šventė']) {
 const events = [
   { title: 'Kalėdų mugė', price: 0, category: 'Šventė', inDays: 5, time: 11, place: 'Rotušės aikštė', photo: 'muge.jpg',
     description: 'Karštas vynas, meduoliai ir vietinių meistrų dovanos po didžiąja miesto egle.\n\nVaikams veiks karuselė, o vakare eglės papėdėje skambės kalėdinės giesmės. Mugė dirba iki 21 valandos.' },
-  { title: 'Žiemos vakaro simfonija', price: 25, category: 'Koncertas', inDays: 6, time: 19, place: 'Miesto filharmonija', photo: 'smuikai.jpg',
+  { title: 'Žiemos vakaro simfonija', price: 25, priceFrom: true, category: 'Koncertas', inDays: 6, time: 19, place: 'Miesto filharmonija', photo: 'smuikai.jpg',
     description: 'Styginių orkestras groja žiemos klasiką. Vakaras visai šeimai.\n\nKoncertas trunka apie dvi valandas su viena pertrauka. Salės durys atidaromos likus pusvalandžiui iki pradžios.' },
-  { title: 'Šešėlių spektaklis', price: 18, category: 'Teatras', inDays: 9, time: 18, place: 'Dramos teatras', photo: 'teatras.jpg',
+  { title: 'Šešėlių spektaklis', price: 18, priceFrom: true, category: 'Teatras', inDays: 9, time: 18, place: 'Dramos teatras', photo: 'teatras.jpg',
     description: 'Istorija be žodžių: tik šviesa, muzika ir šokėjų siluetai ant raudono ekrano.\n\nSpektaklis trunka 70 minučių, be pertraukos. Rekomenduojama nuo 7 metų.' },
   { title: 'Miesto menininkų paroda', price: 5, category: 'Paroda', inDays: 11, time: 12, place: 'Meno galerija', photo: 'paroda.jpg',
     description: 'Tapyba ir grafika, sukurta mūsų mieste. Autoriai darbus pristatys patys.\n\nAtidarymo dieną vyks nemokama ekskursija po parodą, o po jos bus galima pasikalbėti su menininkais.' },
@@ -48,7 +48,7 @@ const events = [
     description: 'Dešimt kilometrų pagrindinėmis gatvėmis. Bėgti gali ir pradedantieji.\n\nNumeriai atsiimami nuo 8 valandos prie starto. Finiše visų laukia medalis ir karšta arbata.' },
 ];
 const author = await User.findOne({ email: USER_EMAIL });
-for (const { title, description, price, category, inDays, time, place, photo } of events) {
+for (const { title, description, price, priceFrom, category, inDays, time, place, photo } of events) {
   if (await Event.exists({ title })) continue;
   const date = new Date();
   date.setDate(date.getDate() + inDays);
@@ -57,6 +57,7 @@ for (const { title, description, price, category, inDays, time, place, photo } o
     title,
     description,
     price,
+    priceFrom,
     place,
     date,
     category: await Category.findOne({ name: category }),

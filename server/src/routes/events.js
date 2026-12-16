@@ -10,7 +10,7 @@ import { validateEvent } from '../validation.js';
 const router = Router();
 
 // Laukai, kuriuos mato visi. Kas autorius, viešai nerodom.
-const PUBLIC_FIELDS = 'title description price category date place photo rating';
+const PUBLIC_FIELDS = 'title description price priceFrom category date place photo rating';
 
 // Slapukas su atsitiktiniu numeriu: pagal jį atpažįstam naršyklę, bet ne žmogų
 function getVisitor(req, res) {
@@ -115,11 +115,12 @@ router.post('/', requireAuth, uploadPhoto, async (req, res) => {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
-  const { title, description, price, category, date, place } = req.body;
+  const { title, description, price, priceFrom, category, date, place } = req.body;
   const event = await Event.create({
     title,
     description,
     price,
+    priceFrom,
     category,
     date,
     place,
@@ -139,8 +140,8 @@ router.put('/:id', requireAuth, requireOwner, uploadPhoto, async (req, res) => {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
-  const { title, description, price, category, date, place } = req.body;
-  event.set({ title, description, price, category, date, place });
+  const { title, description, price, priceFrom, category, date, place } = req.body;
+  event.set({ title, description, price, priceFrom, category, date, place });
   // Vartotojo pakeistą renginį administratorius turi patvirtinti iš naujo.
   // Kitaip būtų galima gauti patvirtinimą ir tada įrašyti bet ką.
   if (req.user.role !== 'admin') event.status = 'pending';

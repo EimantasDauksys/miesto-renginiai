@@ -63,6 +63,7 @@ test('blogai užpildytas renginys neįrašomas', async () => {
   for (const price of ['-5', 'abc', '1.234', '1e3']) {
     assert.equal((await send('POST', user, '', form({ price }))).status, 400);
   }
+  assert.equal((await send('POST', user, '', form({ priceFrom: 'true' }))).status, 400); // keli variantai, bet nėra pigiausio kainos
   assert.equal((await send('POST', user, '', form({ date: '2020-01-01' }))).status, 400); // praėjęs laikas
   assert.equal((await send('POST', user, '', form({ category: user.id }))).status, 400); // nėra kategorijos
   assert.equal((await send('POST', user, '', form({}, new Blob(['<script>'], { type: 'text/html' })))).status, 400); // ne nuotrauka
@@ -100,10 +101,11 @@ test('renginį keičia tik autorius arba administratorius', async () => {
   await Event.updateOne({ _id: event._id }, { status: 'approved' });
   assert.equal((await send('PUT', admin, eventPath, form({ title: 'Admino tekstas' }, null))).status, 200);
   assert.equal(await status(), 'approved');
-  const changed = await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas', description: 'Apie renginį', price: '12.50' }))).json();
+  const changed = await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas', description: 'Apie renginį', price: '12.50', priceFrom: 'true' }))).json();
   assert.equal(changed.title, 'Naujas tekstas');
   assert.equal(changed.description, 'Apie renginį');
   assert.equal(changed.price, 12.5);
+  assert.equal(changed.priceFrom, true);
   assert.equal((await (await send('PUT', user, eventPath, form({ title: 'Naujas tekstas', price: '' }, null))).json()).price, null); // kaina neprivaloma
   assert.equal(await status(), 'pending');
 

@@ -20,12 +20,14 @@ export function validateRegister({ name, email, password }) {
   return errors;
 }
 
-export function validateEvent({ title, description, price, category, date, place }) {
+export function validateEvent({ title, description, price, priceFrom, category, date, place }) {
   const errors = {};
   if (!isText(title, 3, 150)) errors.title = 'Pavadinimas turi būti nuo 3 iki 150 simbolių';
   if (description !== undefined && !isText(description, 0, 2000)) errors.description = 'Aprašymas gali būti iki 2000 simbolių';
   // Kaina neprivaloma. Daugiausia du skaičiai po kablelio, pvz. 12.50
   if (price && !(isText(price, 1, 8) && /^\d{1,5}(\.\d{1,2})?$/.test(price.trim()))) errors.price = 'Kaina turi būti nuo 0 iki 99999,99 €';
+  if (![undefined, 'true', 'false'].includes(priceFrom)) errors.priceFrom = 'Pasirinkite bilietų tipą';
+  if (priceFrom === 'true' && !price) errors.price = 'Įrašykite pigiausio bilieto kainą';
   if (!mongoose.isValidObjectId(category)) errors.category = 'Pasirinkite kategoriją';
   if (!isText(date, 1, 50) || Number.isNaN(Date.parse(date))) errors.date = 'Nurodykite datą ir laiką';
   if (!isText(place, 2, 150)) errors.place = 'Vieta turi būti nuo 2 iki 150 simbolių';
