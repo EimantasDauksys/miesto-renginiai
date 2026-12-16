@@ -1,0 +1,7 @@
+# Į GitHub nekeliam: bibliotekos, slapti duomenys, įkeltos nuotraukos
+node_modules/
+dist/
+.env
+server/uploads/*
+!server/uploads/.gitkeep
+*.log
