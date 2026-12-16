@@ -3,8 +3,10 @@ import { api } from '../api.js';
 import { dateParts } from '../format.js';
 
 // Viena renginio kortelė viešame puslapyje. Dešinėje - žvaigždutė, virš jos bendras paspaudimų skaičius.
+// Ta pati kortelė naudojama ir formos peržiūroje: tada photoUrl yra ką tik pasirinkta, dar neįkelta nuotrauka.
 // featured - didelė kortelė per visą plotį artimiausiam renginiui.
 export default function EventCard({ event, featured }) {
+  const photo = event.photoUrl || (event.photo && `/uploads/${event.photo}`);
   const { day, month, weekday, time } = dateParts(event.date);
   const [{ rating, rated }, setVote] = useState(event); // rated - ar iš šitos naršyklės jau įvertinta
   const [error, setError] = useState('');
@@ -23,7 +25,7 @@ export default function EventCard({ event, featured }) {
   return (
     <article className={`event-card ${featured ? 'featured' : ''}`}>
       <div className="event-photo">
-        <img src={`/uploads/${event.photo}`} alt="" loading="lazy" />
+        {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="no-photo">Čia bus nuotrauka</span>}
         <time className="event-date" dateTime={event.date}>
           <strong>{day}</strong>
           {month}
@@ -38,6 +40,7 @@ export default function EventCard({ event, featured }) {
             <br />
             {event.place}
           </p>
+          {event.description && <p className="event-description">{event.description}</p>}
           {error && <p className="small text-danger" role="alert">{error}</p>}
         </div>
         <div className="event-rating">
