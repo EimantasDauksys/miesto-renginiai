@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { validateRegister } from '../validation.js';
 
@@ -28,6 +29,27 @@ router.post('/register', async (req, res) => {
     throw err;
   }
   res.status(201).json({ message: 'Registracija sėkminga, galite prisijungti' });
+});
+
+// POST /api/auth/login - prisijungimas
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ message: 'Įveskite el. paštą ir slaptažodį' });
+  }
+
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  // Ta pati klaida abiem atvejais: nesakom, ar neteisingas paštas, ar slaptažodis
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).json({ message: 'Neteisingas el. paštas arba slaptažodis' });
+  }
+  if (user.blocked) {
+    return res.status(403).json({ message: 'Jūsų paskyra užblokuota' });
+  }
+
+  // Žetonas (JWT) įrodo, kad vartotojas prisijungęs. Naršyklė jį siunčia su kiekviena užklausa.
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '8h' });
+  res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
 });
 
 export default router;
