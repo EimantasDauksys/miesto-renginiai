@@ -60,7 +60,7 @@ export default function Layout() {
         <div className="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-4 text-body-secondary small">
           <Logo />
           <span>Visi miesto renginiai vienoje vietoje</span>
-          <span>Nuotraukos: Colin Lloyd, Krys Amon (Unsplash)</span>
+          <span>© 2026 VakarOP.lt</span>
         </div>
       </footer>
     </div>
