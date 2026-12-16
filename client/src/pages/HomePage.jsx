@@ -2,7 +2,7 @@
 export default function HomePage() {
   return (
     <>
-      <h1 className="h3">Renginiai mieste</h1>
+      <h1 className="h3">Kas mieste vakarop?</h1>
       <p>Renginių sąrašas ruošiamas.</p>
     </>
   );
