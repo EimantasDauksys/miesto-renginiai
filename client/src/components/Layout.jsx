@@ -1,14 +1,17 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../auth.jsx';
 
 // Bendras visų puslapių rėmas: viršuje meniu, po juo puslapio turinys (Outlet)
 export default function Layout() {
+  const { user, logout } = useAuth();
   return (
     <>
       <nav className="navbar border-bottom mb-4">
         <div className="container">
           <Link className="navbar-brand" to="/">Miesto renginiai</Link>
-          <div className="d-flex gap-3">
+          <div className="d-flex align-items-center gap-3">
             <NavLink className="nav-link" to="/admin">Administravimas</NavLink>
+            {user && <button className="btn btn-outline-secondary btn-sm" onClick={logout}>Atsijungti</button>}
           </div>
         </div>
       </nav>
