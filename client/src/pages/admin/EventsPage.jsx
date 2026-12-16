@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, useApi } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import { formatDate, STATUS } from '../../format.js';
@@ -23,7 +24,10 @@ export default function EventsPage() {
 
   return (
     <>
-      <h1 className="h3 mb-3">{isAdmin ? 'Visi renginiai' : 'Mano renginiai'}</h1>
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        <h1 className="h3 mb-0">{isAdmin ? 'Visi renginiai' : 'Mano renginiai'}</h1>
+        <Link className="btn btn-primary" to="/admin/naujas">Naujas renginys</Link>
+      </div>
       {(error || actionError) && <div className="alert alert-danger" role="alert">{error || actionError}</div>}
       {!events && !error && <p>Kraunama...</p>}
       {events?.length === 0 && <p>Renginių dar nėra.</p>}
@@ -55,6 +59,7 @@ export default function EventsPage() {
                     {isAdmin && <td>{event.author.name}</td>}
                     <td><span className={`badge text-bg-${color}`}>{statusText}</span></td>
                     <td className="text-nowrap text-end">
+                      <Link className="btn btn-sm btn-outline-secondary me-2" to={`/admin/renginiai/${event._id}`}>Keisti</Link>
                       <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(event)}>Ištrinti</button>
                     </td>
                   </tr>
