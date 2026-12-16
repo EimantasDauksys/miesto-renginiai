@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
+import AdminOnly from './components/AdminOnly.jsx';
 import Layout from './components/Layout.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
+import CategoriesPage from './pages/admin/CategoriesPage.jsx';
 import EventFormPage from './pages/admin/EventFormPage.jsx';
 import EventsPage from './pages/admin/EventsPage.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -17,6 +19,9 @@ export default function App() {
           {/* key - pereinant tarp puslapių forma sukuriama iš naujo, tuščia */}
           <Route path="naujas" element={<EventFormPage key="naujas" />} />
           <Route path="renginiai/:id" element={<EventFormPage key="keisti" />} />
+          <Route element={<AdminOnly />}>
+            <Route path="kategorijos" element={<CategoriesPage />} />
+          </Route>
         </Route>
         <Route path="/registracija" element={<RegisterPage />} />
         <Route path="*" element={<h1 className="h3">Puslapis nerastas</h1>} />

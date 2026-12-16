@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth.jsx';
 import LoginPage from '../LoginPage.jsx';
 
@@ -11,6 +11,12 @@ export default function AdminLayout() {
   return (
     <>
       <p className="text-body-secondary">Prisijungęs: {user.name}</p>
+      {user.role === 'admin' && (
+        <ul className="nav nav-tabs mb-4">
+          <li className="nav-item"><NavLink className="nav-link" to="/admin" end>Renginiai</NavLink></li>
+          <li className="nav-item"><NavLink className="nav-link" to="/admin/kategorijos">Kategorijos</NavLink></li>
+        </ul>
+      )}
       <Outlet />
     </>
   );
