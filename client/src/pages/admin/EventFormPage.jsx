@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, useApi } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import EventCard from '../../components/EventCard.jsx';
+import EventDetails from '../../components/EventDetails.jsx';
 import Field from '../../components/Field.jsx';
 
 // Datą iš serverio paverčia į formos lauko formatą (vietos laikas, pvz. "2026-12-20T18:00")
@@ -83,7 +84,7 @@ function EventForm({ event, categories }) {
 
         <Field label="Pavadinimas" name="title" defaultValue={event?.title} error={fields.title} />
         <Field
-          as="textarea" label="Aprašymas (nebūtinas, iki 300 simbolių)" name="description" rows="3" maxLength="300"
+          as="textarea" label="Aprašymas (nebūtinas)" name="description" rows="5" maxLength="2000"
           defaultValue={event?.description} error={fields.description}
         />
         <div className="row">
@@ -97,7 +98,17 @@ function EventForm({ event, categories }) {
             <Field label="Data ir laikas" name="date" type="datetime-local" defaultValue={event && toInputDate(event.date)} error={fields.date} />
           </div>
         </div>
-        <Field label="Vieta" name="place" defaultValue={event?.place} error={fields.place} />
+        <div className="row">
+          <div className="col-sm-6">
+            <Field label="Vieta" name="place" defaultValue={event?.place} error={fields.place} />
+          </div>
+          <div className="col-sm-6">
+            <Field
+              label="Kaina, € (0 – nemokamai)" name="price" type="number" min="0" step="0.01" placeholder="Nebūtina"
+              defaultValue={event?.price} error={fields.price}
+            />
+          </div>
+        </div>
         <Field
           label={event ? 'Nauja nuotrauka (nebūtina)' : 'Nuotrauka (JPG, PNG arba WEBP, iki 5 MB)'}
           name="photo" type="file" accept="image/jpeg,image/png,image/webp" error={fields.photo}
@@ -109,8 +120,12 @@ function EventForm({ event, categories }) {
 
       <section className="preview" aria-label="Peržiūra">
         <h2 className="h4 text-center mb-3">Taip matys lankytojai</h2>
-        {/* inert - peržiūroje žvaigždutė nespaudžiama */}
-        <div inert><EventCard event={preview} /></div>
+        {/* inert - peržiūroje žvaigždutė ir nuorodos nespaudžiamos */}
+        <div inert>
+          <EventCard event={preview} />
+          <h2 className="h4 text-center mt-4 mb-3">Paspaudus kortelę</h2>
+          <div className="panel"><EventDetails event={preview} /></div>
+        </div>
       </section>
     </div>
   );

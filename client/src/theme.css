@@ -497,9 +497,4 @@ h2 {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
-
-  .preview {
-    position: sticky;
-    top: 1.5rem;
-  }
 }
