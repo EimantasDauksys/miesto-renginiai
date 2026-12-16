@@ -2,6 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { requireAuth } from '../middleware/auth.js';
 import { validateRegister } from '../validation.js';
 
 const router = Router();
@@ -50,6 +51,11 @@ router.post('/login', async (req, res) => {
   // Žetonas (JWT) įrodo, kad vartotojas prisijungęs. Naršyklė jį siunčia su kiekviena užklausa.
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '8h' });
   res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
+});
+
+// GET /api/auth/me - kas dabar prisijungęs (naudojama perkrovus puslapį)
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ id: req.user._id, name: req.user.name, role: req.user.role });
 });
 
 export default router;
