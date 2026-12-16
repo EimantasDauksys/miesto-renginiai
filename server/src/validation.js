@@ -20,9 +20,10 @@ export function validateRegister({ name, email, password }) {
   return errors;
 }
 
-export function validateEvent({ title, category, date, place }) {
+export function validateEvent({ title, description, category, date, place }) {
   const errors = {};
   if (!isText(title, 3, 150)) errors.title = 'Pavadinimas turi būti nuo 3 iki 150 simbolių';
+  if (description !== undefined && !isText(description, 0, 300)) errors.description = 'Aprašymas gali būti iki 300 simbolių';
   if (!mongoose.isValidObjectId(category)) errors.category = 'Pasirinkite kategoriją';
   if (!isText(date, 1, 50) || Number.isNaN(Date.parse(date))) errors.date = 'Nurodykite datą ir laiką';
   if (!isText(place, 2, 150)) errors.place = 'Vieta turi būti nuo 2 iki 150 simbolių';

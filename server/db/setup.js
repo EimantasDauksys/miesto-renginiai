@@ -34,21 +34,22 @@ for (const name of ['Koncertas', 'Sportas', 'Teatras', 'Paroda', 'Šventė']) {
 
 // Pavyzdiniai renginiai. Data skaičiuojama nuo šiandien, kad paleidus bet kada jie būtų būsimi.
 const events = [
-  { title: 'Kalėdų mugė', category: 'Šventė', inDays: 5, time: 11, place: 'Rotušės aikštė', photo: 'muge.jpg' },
-  { title: 'Žiemos vakaro simfonija', category: 'Koncertas', inDays: 6, time: 19, place: 'Miesto filharmonija', photo: 'smuikai.jpg' },
-  { title: 'Šešėlių spektaklis', category: 'Teatras', inDays: 9, time: 18, place: 'Dramos teatras', photo: 'teatras.jpg' },
-  { title: 'Miesto menininkų paroda', category: 'Paroda', inDays: 11, time: 12, place: 'Meno galerija', photo: 'paroda.jpg' },
-  { title: 'Džiazo vakaras', category: 'Koncertas', inDays: 13, time: 20, place: 'Senamiesčio klubas', photo: 'dziazas.jpg' },
-  { title: 'Bėgimas per miestą', category: 'Sportas', inDays: 18, time: 10, place: 'Centrinis prospektas', photo: 'begimas.jpg' },
+  { title: 'Kalėdų mugė', description: 'Karštas vynas, meduoliai ir vietinių meistrų dovanos po didžiąja miesto egle.', category: 'Šventė', inDays: 5, time: 11, place: 'Rotušės aikštė', photo: 'muge.jpg' },
+  { title: 'Žiemos vakaro simfonija', description: 'Styginių orkestras groja žiemos klasiką. Vakaras visai šeimai.', category: 'Koncertas', inDays: 6, time: 19, place: 'Miesto filharmonija', photo: 'smuikai.jpg' },
+  { title: 'Šešėlių spektaklis', description: 'Istorija be žodžių: tik šviesa, muzika ir šokėjų siluetai ant raudono ekrano.', category: 'Teatras', inDays: 9, time: 18, place: 'Dramos teatras', photo: 'teatras.jpg' },
+  { title: 'Miesto menininkų paroda', description: 'Tapyba ir grafika, sukurta mūsų mieste. Autoriai darbus pristatys patys.', category: 'Paroda', inDays: 11, time: 12, place: 'Meno galerija', photo: 'paroda.jpg' },
+  { title: 'Džiazo vakaras', description: 'Gyvas saksofonas, jaukios šviesos ir improvizacijos iki vidurnakčio.', category: 'Koncertas', inDays: 13, time: 20, place: 'Senamiesčio klubas', photo: 'dziazas.jpg' },
+  { title: 'Bėgimas per miestą', description: 'Dešimt kilometrų pagrindinėmis gatvėmis. Bėgti gali ir pradedantieji.', category: 'Sportas', inDays: 18, time: 10, place: 'Centrinis prospektas', photo: 'begimas.jpg' },
 ];
 const author = await User.findOne({ email: USER_EMAIL });
-for (const { title, category, inDays, time, place, photo } of events) {
+for (const { title, description, category, inDays, time, place, photo } of events) {
   if (await Event.exists({ title })) continue;
   const date = new Date();
   date.setDate(date.getDate() + inDays);
   date.setHours(time, 0, 0, 0);
   await Event.create({
     title,
+    description,
     place,
     date,
     category: await Category.findOne({ name: category }),

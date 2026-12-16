@@ -71,7 +71,7 @@ router.get('/', async (req, res) => {
   // populate vietoj kategorijos id įdeda jos pavadinimą (kaip JOIN SQL bazėje).
   // shortcut: grąžinami visi renginiai, kai jų bus šimtai - reikės puslapiavimo.
   const events = await Event.find(filter)
-    .select('title category date place photo rating') // kas autorius, viešai nerodom
+    .select('title description category date place photo rating') // kas autorius, viešai nerodom
     .populate('category', 'name')
     .sort('date');
 
@@ -98,9 +98,10 @@ router.post('/', requireAuth, uploadPhoto, async (req, res) => {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
-  const { title, category, date, place } = req.body;
+  const { title, description, category, date, place } = req.body;
   const event = await Event.create({
     title,
+    description,
     category,
     date,
     place,
@@ -120,8 +121,8 @@ router.put('/:id', requireAuth, requireOwner, uploadPhoto, async (req, res) => {
     return res.status(400).json({ message: 'Patikrinkite formos laukus', errors });
   }
 
-  const { title, category, date, place } = req.body;
-  event.set({ title, category, date, place });
+  const { title, description, category, date, place } = req.body;
+  event.set({ title, description, category, date, place });
   // Vartotojo pakeistą renginį administratorius turi patvirtinti iš naujo.
   // Kitaip būtų galima gauti patvirtinimą ir tada įrašyti bet ką.
   if (req.user.role !== 'admin') event.status = 'pending';

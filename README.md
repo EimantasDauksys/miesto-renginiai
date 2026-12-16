@@ -76,7 +76,7 @@ MongoDB duomenų bazė `miesto_renginiai`, trys kolekcijos:
 |---|---|
 | `users` | `name`, `email` (unikalus), `passwordHash` (slaptažodžio maiša (bcrypt), pats slaptažodis nesaugomas), `role` (`user` / `admin`), `blocked` |
 | `categories` | `name` (unikalus) |
-| `events` | `title`, `category` → `categories`, `date`, `place`, `photo` (failo vardas), `author` → `users`, `status` (`pending` / `approved` / `blocked`), `rating`, `voters` |
+| `events` | `title`, `description`, `category` → `categories`, `date`, `place`, `photo` (failo vardas), `author` → `users`, `status` (`pending` / `approved` / `blocked`), `rating`, `voters` |
 
 Vienas vartotojas gali turėti daug renginių, viena kategorija – daug renginių.
 
