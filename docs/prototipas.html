@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Viešos srities dizaino prototipas: spalvos, kortelės ir žvaigždutės vieta. Atidaromas tiesiai naršyklėje. -->
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VakarOP.lt – prototipas</title>
+<style>
+  body { --bg: #15120d; --card: #201b13; --text: #f5efe2; --muted: #b3a88f; --line: #3a3122; --gold: #e0b252; --on-gold: #1d1608;
+         margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  body.day { --bg: #fbf7ee; --card: #fff; --text: #2a2217; --muted: #6f634c; --line: #e6dcc6; --gold: #94660f; --on-gold: #fff; }
+  header, main { max-width: 1100px; margin: auto; padding: 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+  .logo { font-size: 24px; font-weight: 600; }
+  .logo b { color: var(--gold); }
+  button, select, input { height: 40px; padding: 0 12px; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  .filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; margin-bottom: 24px; }
+  .filter label { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
+  .filter button { background: var(--gold); color: var(--on-gold); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  article { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .photo { height: 160px; background: #6b3e1e; }
+  .body { display: flex; gap: 12px; padding: 16px; }
+  .info { flex: 1; color: var(--muted); }
+  .info h2 { margin: 4px 0 8px; font-size: 18px; color: var(--text); }
+  .category { color: var(--gold); font-size: 14px; }
+  .rating { text-align: center; font-size: 18px; font-weight: 600; }
+  .rating button { display: block; width: 44px; height: 44px; margin-top: 4px; padding: 0; font-size: 24px; color: var(--gold); }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Vakar<b>OP</b>.lt</span>
+  <span><button onclick="document.body.classList.toggle('day')">Diena / naktis</button> <button>Prisijungti</button></span>
+</header>
+<main>
+  <h1>Kas mieste vakarop?</h1>
+  <div class="filter">
+    <label>Kategorija <select><option>Visos</option><option>Koncertas</option></select></label>
+    <label>Nuo <input type="date"></label>
+    <label>Iki <input type="date"></label>
+    <button>Ieškoti</button>
+  </div>
+  <div class="cards">
+    <article>
+      <div class="photo"></div>
+      <div class="body">
+        <div class="info"><span class="category">Sportas</span><h2>Krepšinis Žalgirio arenoje</h2>2026-12-20 20:00<br>Žalgirio arena</div>
+        <div class="rating">24<button aria-label="Įvertinti">☆</button></div>
+      </div>
+    </article>
+    <article>
+      <div class="photo" style="background:#2b2140"></div>
+      <div class="body">
+        <div class="info"><span class="category">Koncertas</span><h2>Kalėdinis koncertas</h2>2026-12-22 19:00<br>Rotušės aikštė</div>
+        <div class="rating">17<button aria-label="Įvertinti">☆</button></div>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>
