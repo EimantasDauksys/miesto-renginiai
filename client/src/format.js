@@ -5,11 +5,12 @@ export const formatDate = (date) =>
 // Pilna data, pvz. "2026 m. gruodžio 20 d., sekmadienis"
 export const formatLongDate = (date) => new Date(date).toLocaleDateString('lt-LT', { dateStyle: 'full' });
 
-// Kaina, pvz. "12,50 €". Tuščia reikšmė - autorius kainos nenurodė.
-export function formatPrice(price) {
+// Kaina, pvz. "12,50 €", o kai bilietų variantų keli - "Nuo 12,50 €". Tuščia reikšmė - autorius kainos nenurodė.
+export function formatPrice({ price, priceFrom }) {
   if (price == null || price === '') return 'Nenurodyta';
-  if (Number(price) === 0) return 'Nemokamai';
-  return Number(price).toLocaleString('lt-LT', { style: 'currency', currency: 'EUR' });
+  if (Number(price) === 0 && !priceFrom) return 'Nemokamai';
+  const euros = Number(price).toLocaleString('lt-LT', { style: 'currency', currency: 'EUR' });
+  return priceFrom ? `Nuo ${euros}` : euros;
 }
 
 // Renginio būsenos: [tekstas, Bootstrap spalva]

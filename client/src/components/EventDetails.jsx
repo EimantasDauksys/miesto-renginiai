@@ -20,7 +20,7 @@ export default function EventDetails({ event }) {
             </a>
           </dd>
         </div>
-        <div><dt>Kaina</dt><dd>{formatPrice(event.price)}</dd></div>
+        <div><dt>Kaina</dt><dd>{formatPrice(event)}</dd></div>
       </dl>
       {event.description && <p className="event-description">{event.description}</p>}
     </>

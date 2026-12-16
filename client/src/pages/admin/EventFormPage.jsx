@@ -64,8 +64,10 @@ function EventForm({ event, categories }) {
   }
 
   const fields = error?.fields ?? {};
+  const priceFrom = String(draft.priceFrom) === 'true'; // iš formos ateina tekstas, iš serverio - true arba false
   const preview = {
     ...draft,
+    priceFrom,
     title: draft.title || 'Renginio pavadinimas',
     place: draft.place || 'Vieta',
     date: draft.date || Date.now(),
@@ -98,13 +100,18 @@ function EventForm({ event, categories }) {
             <Field label="Data ir laikas" name="date" type="datetime-local" defaultValue={event && toInputDate(event.date)} error={fields.date} />
           </div>
         </div>
+        <Field label="Vieta" name="place" defaultValue={event?.place} error={fields.place} />
         <div className="row">
           <div className="col-sm-6">
-            <Field label="Vieta" name="place" defaultValue={event?.place} error={fields.place} />
+            <Field as="select" label="Bilietai" name="priceFrom" defaultValue={String(priceFrom)} error={fields.priceFrom}>
+              <option value="false">Vienas bilieto tipas</option>
+              <option value="true">Keli bilietų variantai</option>
+            </Field>
           </div>
           <div className="col-sm-6">
             <Field
-              label="Kaina, € (0 – nemokamai)" name="price" type="number" min="0" step="0.01" placeholder="Nebūtina"
+              label={priceFrom ? 'Pigiausio bilieto kaina, €' : 'Kaina, € (0 – nemokamai)'}
+              name="price" type="number" min="0" step="0.01" placeholder={priceFrom ? '' : 'Nebūtina'}
               defaultValue={event?.price} error={fields.price}
             />
           </div>
