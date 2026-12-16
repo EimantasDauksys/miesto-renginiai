@@ -147,3 +147,16 @@ test('viešoje paieškoje rodomi tik patvirtinti būsimi renginiai', async () =>
   assert.equal((await send('GET', null, `?category=${sportas.id}&category=${category.id}`)).status, 400);
   assert.equal((await send('GET', null, '?from=rytoj')).status, 400);
 });
+
+test('žvaigždutė prideda po vieną prie reitingo', async () => {
+  const approved = await Event.findOne({ title: 'Vėlesnis' });
+  const pending = await Event.findOne({ title: 'Laukia' });
+
+  // 10 žmonių paspaudžia vienu metu
+  await Promise.all(Array.from({ length: 10 }, () => send('POST', null, `/${approved.id}/rate`)));
+  assert.equal((await Event.findById(approved.id)).rating, 10);
+  assert.deepEqual(await (await send('POST', null, `/${approved.id}/rate`)).json(), { rating: 11 });
+
+  assert.equal((await send('POST', null, `/${pending.id}/rate`)).status, 404);
+  assert.equal((await send('POST', null, '/blogas-id/rate')).status, 404);
+});

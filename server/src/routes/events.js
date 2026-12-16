@@ -115,4 +115,17 @@ router.delete('/:id', requireAuth, requireOwner, async (req, res) => {
   res.status(204).end();
 });
 
+// POST /api/events/:id/rate - paspausta žvaigždutė (gali visi, vertinami tik patvirtinti renginiai)
+router.post('/:id/rate', async (req, res) => {
+  const { id } = req.params;
+  // $inc prideda 1 pačioje duomenų bazėje, todėl dviem spaudžiant vienu metu nė vienas paspaudimas nedingsta
+  const event = mongoose.isValidObjectId(id)
+    ? await Event.findOneAndUpdate({ _id: id, status: 'approved' }, { $inc: { rating: 1 } }, { returnDocument: 'after' })
+    : null;
+  if (!event) {
+    return res.status(404).json({ message: 'Renginys nerastas' });
+  }
+  res.json({ rating: event.rating });
+});
+
 export default router;
