@@ -93,3 +93,20 @@
     padding: 1.5rem;
   }
 }
+
+.event-card {
+  --bs-card-bg: var(--card-bg);
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-border-radius: 0.75rem;
+  --bs-card-inner-border-radius: 0.7rem;
+}
+
+.event-card .card-img-top {
+  aspect-ratio: 16 / 9;
+  object-fit: cover; /* skirtingo dydžio nuotraukos kortelėse atrodo vienodai */
+}
+
+/* text-primary spalvą Bootstrap ima iš šito kintamojo */
+[data-bs-theme] {
+  --bs-primary-rgb: var(--bs-link-color-rgb);
+}
