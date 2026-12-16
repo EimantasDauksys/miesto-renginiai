@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { formatDate } from '../format.js';
+import { dateParts } from '../format.js';
 
 // Viena renginio kortelė viešame puslapyje. Dešinėje - žvaigždutė, virš jos bendras paspaudimų skaičius.
-export default function EventCard({ event }) {
+// featured - didelė kortelė per visą plotį artimiausiam renginiui.
+export default function EventCard({ event, featured }) {
+  const { day, month, weekday, time } = dateParts(event.date);
   const [rating, setRating] = useState(event.rating);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -21,21 +23,27 @@ export default function EventCard({ event }) {
   }
 
   return (
-    <article className="card event-card h-100">
-      <img src={`/uploads/${event.photo}`} alt={event.title} className="card-img-top" loading="lazy" />
-      <div className="card-body d-flex gap-3">
-        <div className="flex-grow-1 text-break">
-          <span className="small fw-semibold text-primary">{event.category.name}</span>
-          <h2 className="h5 my-1">{event.title}</h2>
-          <p className="text-body-secondary mb-0">
-            <time dateTime={event.date}>{formatDate(event.date)}</time>
+    <article className={`event-card ${featured ? 'featured' : ''}`}>
+      <div className="event-photo">
+        <img src={`/uploads/${event.photo}`} alt="" loading="lazy" />
+        <time className="event-date" dateTime={event.date}>
+          <strong>{day}</strong>
+          {month}
+        </time>
+      </div>
+      <div className="event-body">
+        <div className="event-info">
+          <span className="event-category">{featured && 'Artimiausias · '}{event.category.name}</span>
+          <h2>{event.title}</h2>
+          <p>
+            {weekday}, {time}
             <br />
             {event.place}
           </p>
-          {error && <p className="small text-danger mt-2 mb-0" role="alert">{error}</p>}
+          {error && <p className="small text-danger" role="alert">{error}</p>}
         </div>
-        <div className="text-center align-self-center">
-          <div className="fs-5 fw-semibold" aria-live="polite">{rating}</div>
+        <div className="event-rating">
+          <span aria-live="polite">{rating}</span>
           <button type="button" className="star" aria-label={`Įvertinti renginį „${event.title}“`} onClick={handleRate} disabled={sending}>
             ★
           </button>

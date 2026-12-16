@@ -42,10 +42,9 @@ export default function HomePage() {
             <p className="text-body-secondary">Pabandyk kitą kategoriją arba laiką.</p>
           </div>
         )}
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {events?.map((event) => (
-            <div className="col" key={event._id}><EventCard event={event} /></div>
-          ))}
+        <div className="events">
+          {/* Serveris rikiuoja pagal datą, todėl pirmas sąraše yra artimiausias */}
+          {events?.map((event, index) => <EventCard key={event._id} event={event} featured={index === 0} />)}
         </div>
       </section>
     </>
