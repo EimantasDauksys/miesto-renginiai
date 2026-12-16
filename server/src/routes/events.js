@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import Category from '../models/Category.js';
@@ -7,6 +8,16 @@ import { deletePhoto, savePhoto, uploadPhoto } from '../middleware/upload.js';
 import { validateEvent } from '../validation.js';
 
 const router = Router();
+
+// Slapukas su atsitiktiniu numeriu: pagal jį atpažįstam naršyklę, bet ne žmogų
+function getVisitor(req, res) {
+  const known = req.headers.cookie?.match(/(?:^|; )lankytojas=([\w-]{36})(?:;|$)/)?.[1];
+  if (known) return known;
+  const visitor = randomUUID();
+  // httpOnly - slapuko negali perskaityti puslapio programos, galioja metus
+  res.cookie('lankytojas', visitor, { httpOnly: true, sameSite: 'lax', maxAge: 365 * 24 * 60 * 60 * 1000 });
+  return visitor;
+}
 
 // Patikrina renginio formą. oldEvent - keičiamas renginys (naujam renginiui jo nėra).
 async function checkForm(req, oldEvent) {
@@ -63,7 +74,11 @@ router.get('/', async (req, res) => {
     .select('title category date place photo rating') // kas autorius, viešai nerodom
     .populate('category', 'name')
     .sort('date');
-  res.json(events);
+
+  // rated - ar iš šitos naršyklės renginys jau įvertintas.
+  // Numeris duodamas jau atidarius puslapį, kad ir pirmas greitas dvigubas paspaudimas būtų vienas balsas.
+  const rated = new Set((await Event.distinct('_id', { voters: getVisitor(req, res) })).map(String));
+  res.json(events.map((event) => ({ ...event.toObject(), rated: rated.has(event.id) })));
 });
 
 // GET /api/events/manage - valdymo sąrašas: vartotojas mato savo renginius, administratorius - visus
@@ -136,15 +151,23 @@ router.delete('/:id', requireAuth, requireOwner, async (req, res) => {
   res.status(204).end();
 });
 
-// POST /api/events/:id/rate - paspausta žvaigždutė (gali visi, vertinami tik patvirtinti renginiai)
+// POST /api/events/:id/rate - paspausta žvaigždutė (gali visi, vertinami tik patvirtinti renginiai).
+// Iš vienos naršyklės tą patį renginį galima įvertinti tik kartą.
 router.post('/:id/rate', async (req, res) => {
   const { id } = req.params;
-  // $inc prideda 1 pačioje duomenų bazėje, todėl dviem spaudžiant vienu metu nė vienas paspaudimas nedingsta
-  const event = mongoose.isValidObjectId(id)
-    ? await Event.findOneAndUpdate({ _id: id, status: 'approved' }, { $inc: { rating: 1 } }, { returnDocument: 'after' })
-    : null;
-  if (!event) {
+  if (!mongoose.isValidObjectId(id) || !(await Event.exists({ _id: id, status: 'approved' }))) {
     return res.status(404).json({ message: 'Renginys nerastas' });
+  }
+
+  const visitor = getVisitor(req, res);
+  // Patikrinimas ir +1 atliekami vienu veiksmu duomenų bazėje, todėl greitai spaudant dukart balsas neprisideda
+  const event = await Event.findOneAndUpdate(
+    { _id: id, voters: { $ne: visitor } },
+    { $inc: { rating: 1 }, $push: { voters: visitor } },
+    { returnDocument: 'after' },
+  );
+  if (!event) {
+    return res.status(409).json({ message: 'Šį renginį jau įvertinote' });
   }
   res.json({ rating: event.rating });
 });

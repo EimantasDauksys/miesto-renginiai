@@ -11,6 +11,9 @@ const eventSchema = new mongoose.Schema({
   // Naujas renginys laukia, kol administratorius patvirtins. Viešai rodomi tik "approved".
   status: { type: String, enum: ['pending', 'approved', 'blocked'], default: 'pending' },
   rating: { type: Number, default: 0 }, // žvaigždutės paspaudimų skaičius
+  // Naršyklės, iš kurių jau įvertinta. select: false - šis sąrašas niekada nesiunčiamas į naršyklę.
+  // shortcut: sąrašas laikomas pačiame renginyje, kai vertintojų bus šimtai tūkstančių - reikės atskiros kolekcijos.
+  voters: { type: [String], select: false },
 }, { timestamps: true });
 
 // Viešoje srityje ieškoma pagal šiuos laukus, indeksas paiešką pagreitina
