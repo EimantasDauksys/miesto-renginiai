@@ -7,6 +7,7 @@ import { dateParts } from '../format.js';
 export default function EventCard({ event, featured }) {
   const { day, month, weekday, time } = dateParts(event.date);
   const [rating, setRating] = useState(event.rating);
+  const [rated, setRated] = useState(event.rated); // ar iš šitos naršyklės jau įvertinta
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
@@ -16,8 +17,10 @@ export default function EventCard({ event, featured }) {
     try {
       const result = await api(`/events/${event._id}/rate`, { method: 'POST' });
       setRating(result.rating); // rodom skaičių iš duomenų bazės, nes tuo metu galėjo spausti ir kiti
+      setRated(true);
     } catch (err) {
       setError(err.message);
+      if (err.status === 409) setRated(true); // jau įvertinta, pvz. kitame skirtuke
     }
     setSending(false);
   }
@@ -44,8 +47,11 @@ export default function EventCard({ event, featured }) {
         </div>
         <div className="event-rating">
           <span aria-live="polite">{rating}</span>
-          <button type="button" className="star" aria-label={`Įvertinti renginį „${event.title}“`} onClick={handleRate} disabled={sending}>
-            ★
+          <button
+            type="button" className="star" onClick={handleRate} disabled={sending || rated}
+            aria-label={rated ? `Renginys „${event.title}“ jau įvertintas` : `Įvertinti renginį „${event.title}“`}
+          >
+            {rated ? '★' : '☆'}
           </button>
         </div>
       </div>

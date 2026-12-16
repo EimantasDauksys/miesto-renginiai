@@ -306,7 +306,7 @@ h2 {
   }
 
   .featured h2 {
-    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
     line-height: 0.95;
   }
 }
@@ -322,6 +322,11 @@ h2 {
   border: 1px solid var(--bs-border-color);
   border-radius: 50%;
   transition: transform 0.15s;
+}
+
+.star:disabled {
+  color: var(--on-primary);
+  background: var(--bs-primary);
 }
 
 .star:hover {
