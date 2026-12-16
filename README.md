@@ -74,7 +74,7 @@ MongoDB duomenų bazė `miesto_renginiai`, trys kolekcijos:
 
 | Kolekcija | Laukai |
 |---|---|
-| `users` | `name`, `email` (unikalus), `passwordHash` (slaptažodis užšifruotas bcrypt), `role` (`user` / `admin`), `blocked` |
+| `users` | `name`, `email` (unikalus), `passwordHash` (slaptažodžio maiša (bcrypt), pats slaptažodis nesaugomas), `role` (`user` / `admin`), `blocked` |
 | `categories` | `name` (unikalus) |
 | `events` | `title`, `category` → `categories`, `date`, `place`, `photo` (failo vardas), `author` → `users`, `status` (`pending` / `approved` / `blocked`), `rating`, `voters` |
 
