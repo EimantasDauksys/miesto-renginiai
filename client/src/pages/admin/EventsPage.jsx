@@ -11,15 +11,23 @@ export default function EventsPage() {
   const { data: events, error, reload } = useApi('/events/manage');
   const [actionError, setActionError] = useState('');
 
-  async function handleDelete(event) {
-    if (!window.confirm(`Ar tikrai ištrinti renginį „${event.title}“?`)) return;
+  // Atlieka veiksmą serveryje ir atnaujina sąrašą
+  async function run(path, options) {
     setActionError('');
     try {
-      await api(`/events/${event._id}`, { method: 'DELETE' });
+      await api(path, options);
     } catch (err) {
       setActionError(err.message);
     }
     reload();
+  }
+
+  const setStatus = (event, status) => run(`/events/${event._id}/status`, { method: 'PATCH', body: { status } });
+
+  function handleDelete(event) {
+    if (window.confirm(`Ar tikrai ištrinti renginį „${event.title}“?`)) {
+      run(`/events/${event._id}`, { method: 'DELETE' });
+    }
   }
 
   return (
@@ -59,6 +67,12 @@ export default function EventsPage() {
                     {isAdmin && <td>{event.author.name}</td>}
                     <td><span className={`badge text-bg-${color}`}>{statusText}</span></td>
                     <td className="text-nowrap text-end">
+                      {isAdmin && event.status !== 'approved' && (
+                        <button className="btn btn-sm btn-success me-2" onClick={() => setStatus(event, 'approved')}>Patvirtinti</button>
+                      )}
+                      {isAdmin && event.status !== 'blocked' && (
+                        <button className="btn btn-sm btn-warning me-2" onClick={() => setStatus(event, 'blocked')}>Blokuoti</button>
+                      )}
                       <Link className="btn btn-sm btn-outline-secondary me-2" to={`/admin/renginiai/${event._id}`}>Keisti</Link>
                       <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(event)}>Ištrinti</button>
                     </td>
