@@ -1,10 +1,24 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../api.js';
 import EventCard from '../components/EventCard.jsx';
+import EventFilter, { EMPTY_FILTER } from '../components/EventFilter.jsx';
 
-// Vieša sritis: patvirtinti būsimi renginiai kortelėmis
+// Iš paieškos laukų sudaro adresą, pvz. /events?category=...&from=...
+// Diena "iki" įskaitoma visa, iki pat vidurnakčio.
+function eventsPath({ category, from, to }) {
+  const query = new URLSearchParams();
+  if (category) query.set('category', category);
+  if (from) query.set('from', new Date(`${from}T00:00`).toISOString());
+  if (to) query.set('to', new Date(`${to}T23:59:59`).toISOString());
+  return `/events?${query}`;
+}
+
+// Vieša sritis: patvirtinti būsimi renginiai ir jų paieška
 export default function HomePage() {
-  const { data: events, error } = useApi('/events');
+  const [filter, setFilter] = useState(EMPTY_FILTER);
+  const { data: events, error } = useApi(eventsPath(filter));
+
   return (
     <>
       <header className="hero" data-bs-theme="dark">
@@ -17,15 +31,22 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="container py-5">
-      {error && <div className="alert alert-danger" role="alert">{error}</div>}
-      {!events && !error && <p>Kraunama...</p>}
-      {events?.length === 0 && <p>Artimiausių renginių dar nėra.</p>}
-      <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-        {events?.map((event) => (
-          <div className="col" key={event._id}><EventCard event={event} /></div>
-        ))}
-      </div>
+      <section className="container pb-5">
+        <EventFilter filter={filter} onChange={setFilter} />
+
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {!events && !error && <p>Kraunama...</p>}
+        {events?.length === 0 && (
+          <div className="text-center py-5">
+            <h2>Renginių nerasta</h2>
+            <p className="text-body-secondary">Pabandyk kitą kategoriją arba laiką.</p>
+          </div>
+        )}
+        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+          {events?.map((event) => (
+            <div className="col" key={event._id}><EventCard event={event} /></div>
+          ))}
+        </div>
       </section>
     </>
   );
