@@ -31,7 +31,7 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div style={{ maxWidth: 500 }}>
+    <div className="panel mx-auto" style={{ maxWidth: 560 }}>
       <h1 className="h3 mb-3">Kategorijos</h1>
       {(error || actionError) && <div className="alert alert-danger" role="alert">{error || actionError}</div>}
       <form className="d-flex gap-2 mb-3" onSubmit={handleAdd}>
