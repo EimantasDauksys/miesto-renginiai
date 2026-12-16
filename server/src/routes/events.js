@@ -80,4 +80,11 @@ router.put('/:id', requireAuth, requireOwner, uploadPhoto, async (req, res) => {
   res.json(event);
 });
 
+// DELETE /api/events/:id - renginio trynimas kartu su nuotrauka (tik autorius arba administratorius)
+router.delete('/:id', requireAuth, requireOwner, async (req, res) => {
+  await req.event.deleteOne();
+  await deletePhoto(req.event.photo);
+  res.status(204).end();
+});
+
 export default router;

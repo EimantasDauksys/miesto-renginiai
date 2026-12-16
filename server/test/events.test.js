@@ -105,3 +105,17 @@ test('renginį keičia tik autorius arba administratorius', async () => {
   assert.equal((await send('PUT', user, eventPath, form({ date: '2020-01-01T10:00:00Z' }, null))).status, 200);
   assert.equal((await send('PUT', user, eventPath, form({ date: '2021-01-01T10:00:00Z' }, null))).status, 400);
 });
+
+test('renginį trina tik autorius arba administratorius', async () => {
+  const kitas = await User.findOne({ email: 'p@test.lt' });
+  const create = async () => (await send('POST', user, '', form())).json();
+  const first = await create();
+  const second = await create();
+
+  assert.equal((await send('DELETE', null, `/${first._id}`)).status, 401);
+  assert.equal((await send('DELETE', kitas, `/${first._id}`)).status, 403);
+  assert.equal((await send('DELETE', user, `/${first._id}`)).status, 204);
+  assert.equal((await send('DELETE', user, `/${first._id}`)).status, 404); // jau ištrintas
+  assert.equal((await fetch(`${base}/uploads/${first.photo}`)).status, 404); // nuotrauka irgi ištrinta
+  assert.equal((await send('DELETE', admin, `/${second._id}`)).status, 204);
+});
