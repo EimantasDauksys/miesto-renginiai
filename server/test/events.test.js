@@ -160,3 +160,30 @@ test('žvaigždutė prideda po vieną prie reitingo', async () => {
   assert.equal((await send('POST', null, `/${pending.id}/rate`)).status, 404);
   assert.equal((await send('POST', null, '/blogas-id/rate')).status, 404);
 });
+
+test('valdymo sąraše vartotojas mato tik savo renginius', async () => {
+  const kitas = await User.findOne({ email: 'p@test.lt' });
+  const count = async (who) => (await (await send('GET', who, '/manage')).json()).length;
+  assert.equal((await send('GET', null, '/manage')).status, 401);
+  assert.equal(await count(user), 5); // ir laukiantys, ir blokuoti
+  assert.equal(await count(kitas), 0);
+  assert.equal(await count(admin), 5);
+});
+
+test('renginį tvirtina ir blokuoja tik administratorius', async () => {
+  const event = await Event.findOne({ title: 'Laukia' });
+  const setStatus = (who, status) => fetch(`${url}/${event.id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt.sign({ id: who._id }, 'testas')}` },
+    body: JSON.stringify({ status }),
+  });
+  const isPublic = async () => (await (await send('GET', null)).json()).some(({ _id }) => _id === event.id);
+
+  assert.equal((await setStatus(user, 'approved')).status, 403); // net autorius pats sau netvirtina
+  assert.equal((await setStatus(admin, 'bet kas')).status, 400);
+  assert.equal(await isPublic(), false);
+  assert.equal((await setStatus(admin, 'approved')).status, 200);
+  assert.equal(await isPublic(), true);
+  assert.equal((await setStatus(admin, 'blocked')).status, 200);
+  assert.equal(await isPublic(), false);
+});

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import Category from '../models/Category.js';
 import Event from '../models/Event.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import { deletePhoto, savePhoto, uploadPhoto } from '../middleware/upload.js';
 import { validateEvent } from '../validation.js';
 
@@ -66,6 +66,16 @@ router.get('/', async (req, res) => {
   res.json(events);
 });
 
+// GET /api/events/manage - valdymo sąrašas: vartotojas mato savo renginius, administratorius - visus
+router.get('/manage', requireAuth, async (req, res) => {
+  const filter = req.user.role === 'admin' ? {} : { author: req.user._id };
+  const events = await Event.find(filter)
+    .populate('category', 'name')
+    .populate('author', 'name email')
+    .sort('-createdAt'); // naujausi viršuje
+  res.json(events);
+});
+
 // POST /api/events - naujas renginys (tik prisijungęs vartotojas)
 router.post('/', requireAuth, uploadPhoto, async (req, res) => {
   const errors = await checkForm(req);
@@ -106,6 +116,17 @@ router.put('/:id', requireAuth, requireOwner, uploadPhoto, async (req, res) => {
   await event.save();
   if (req.file) await deletePhoto(oldPhoto); // seną nuotrauką trinam tik sėkmingai išsaugoję naują
   res.json(event);
+});
+
+// PATCH /api/events/:id/status - patvirtinti arba užblokuoti renginį (tik administratorius)
+router.patch('/:id/status', requireAuth, requireAdmin, requireOwner, async (req, res) => {
+  const status = req.body?.status;
+  if (!['approved', 'blocked'].includes(status)) {
+    return res.status(400).json({ message: 'Neteisinga būsena' });
+  }
+  req.event.status = status;
+  await req.event.save();
+  res.json({ status });
 });
 
 // DELETE /api/events/:id - renginio trynimas kartu su nuotrauka (tik autorius arba administratorius)
