@@ -69,3 +69,27 @@
   color: var(--bs-primary);
   font-weight: 600;
 }
+
+/* Pradinio puslapio viršus. Paveikslas tamsus ir dieną, ir naktį, todėl tekstas visada šviesus. */
+.hero {
+  min-height: 380px;
+  padding: 2.5rem;
+  color: #f5efe2;
+  text-shadow: 0 1px 8px #15120d;
+  background: #15120d url('/hero.svg') right bottom / cover;
+  border-radius: 1rem;
+}
+
+/* Miesto siluetas puslapio apačioje: forma iš paveikslo, spalva iš temos */
+.skyline {
+  height: 110px;
+  background: var(--bs-border-color);
+  mask: url('/skyline.svg') center bottom / cover no-repeat;
+}
+
+@media (max-width: 576px) {
+  .hero {
+    min-height: 330px;
+    padding: 1.5rem;
+  }
+}

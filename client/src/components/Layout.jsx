@@ -11,7 +11,7 @@ export default function Layout() {
   const close = () => setOpen(false);
 
   return (
-    <>
+    <div className="d-flex flex-column min-vh-100">
       <nav className="navbar navbar-expand-md border-bottom mb-4">
         <div className="container">
           <Link className="navbar-brand" to="/" onClick={close}><Logo /></Link>
@@ -52,6 +52,10 @@ export default function Layout() {
       <main className="container pb-5">
         <Outlet />
       </main>
-    </>
+      <footer className="mt-auto text-center text-body-secondary small">
+        <div className="skyline" />
+        <p className="py-3 mb-0">VakarOP.lt – visi miesto renginiai vienoje vietoje</p>
+      </footer>
+    </div>
   );
 }
