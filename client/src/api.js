@@ -17,7 +17,9 @@ export async function api(path, { method = 'GET', body } = {}) {
     body = JSON.stringify(body);
   }
 
-  const res = await fetch(`/api${path}`, { method, headers, body });
+  const res = await fetch(`/api${path}`, { method, headers, body }).catch(() => {
+    throw new Error('Nėra ryšio su serveriu, pabandykite vėliau');
+  });
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
     // Žetonas nebegalioja arba vartotojas užblokuotas - pranešam auth.jsx, kad parodytų prisijungimo langą
