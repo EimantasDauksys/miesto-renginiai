@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 // Prisijungimo žetonas laikomas naršyklėje, kad perkrovus puslapį nereikėtų jungtis iš naujo
 const TOKEN_KEY = 'token';
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -18,10 +20,30 @@ export async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(`/api${path}`, { method, headers, body });
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
+    // Žetonas nebegalioja arba vartotojas užblokuotas - pranešam auth.jsx, kad parodytų prisijungimo langą
+    if (res.status === 401 && token) window.dispatchEvent(new Event('session-ended'));
     const error = new Error(data?.message || 'Serveris neatsako, pabandykite vėliau');
     error.status = res.status;
     error.fields = data?.errors ?? {}; // klaidos prie atskirų formos laukų
     throw error;
   }
   return data;
+}
+
+// Duomenų gavimas puslapyje: { data, error, reload }. Kol kraunama, data yra null.
+export function useApi(path) {
+  const [state, setState] = useState({ data: null, error: null });
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true; // išėjus iš puslapio pavėluotas atsakymas ignoruojamas
+    api(path)
+      .then((data) => active && setState({ data, error: null }))
+      .catch((err) => active && setState({ data: null, error: err.message }));
+    return () => {
+      active = false;
+    };
+  }, [path, version]);
+
+  return { ...state, reload: () => setVersion((v) => v + 1) };
 }
