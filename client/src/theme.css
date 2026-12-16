@@ -7,7 +7,9 @@
   --bs-secondary-color: #6f634c;
   --bs-border-color: #e6dcc6;
   --bs-primary: #94660f;
+  --bs-link-color: var(--bs-primary);
   --bs-link-color-rgb: 148, 102, 15;
+  --bs-link-hover-color: var(--primary-hover);
   --bs-link-hover-color-rgb: 107, 72, 8;
   --card-bg: #fff;
   --on-primary: #fff;
@@ -21,7 +23,9 @@
   --bs-secondary-color: #b3a88f;
   --bs-border-color: #3a3122;
   --bs-primary: #e0b252;
+  --bs-link-color: var(--bs-primary);
   --bs-link-color-rgb: 224, 178, 82;
+  --bs-link-hover-color: var(--primary-hover);
   --bs-link-hover-color-rgb: 240, 203, 125;
   --card-bg: #201b13;
   --on-primary: #1d1608;
@@ -59,4 +63,9 @@
 .form-select:focus {
   border-color: var(--bs-primary);
   box-shadow: 0 0 0 0.2rem rgba(var(--bs-link-color-rgb), 0.25);
+}
+
+.navbar-nav .nav-link.active {
+  color: var(--bs-primary);
+  font-weight: 600;
 }
