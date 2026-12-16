@@ -1,4 +1,4 @@
-# Vakarop.lt – miesto renginiai
+# VakarOP.lt – miesto renginiai
 
 WEB programa, kurioje miesto gyventojai ir svečiai randa informaciją apie mieste vykstančius renginius, gali juos skelbti ir įvertinti.
 

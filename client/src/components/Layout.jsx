@@ -8,7 +8,7 @@ export default function Layout() {
     <>
       <nav className="navbar border-bottom mb-4">
         <div className="container">
-          <Link className="navbar-brand" to="/">Vakarop.lt</Link>
+          <Link className="navbar-brand" to="/">VakarOP.lt</Link>
           <div className="d-flex align-items-center gap-3">
             <NavLink className="nav-link" to="/admin">Administravimas</NavLink>
             {user && <button className="btn btn-outline-secondary btn-sm" onClick={logout}>Atsijungti</button>}
