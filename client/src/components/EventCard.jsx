@@ -6,23 +6,18 @@ import { dateParts } from '../format.js';
 // featured - didelė kortelė per visą plotį artimiausiam renginiui.
 export default function EventCard({ event, featured }) {
   const { day, month, weekday, time } = dateParts(event.date);
-  const [rating, setRating] = useState(event.rating);
-  const [rated, setRated] = useState(event.rated); // ar iš šitos naršyklės jau įvertinta
-  const [sending, setSending] = useState(false);
+  const [{ rating, rated }, setVote] = useState(event); // rated - ar iš šitos naršyklės jau įvertinta
   const [error, setError] = useState('');
 
+  // Pirmas paspaudimas įvertina, antras - atšaukia
   async function handleRate() {
     setError('');
-    setSending(true);
     try {
-      const result = await api(`/events/${event._id}/rate`, { method: 'POST' });
-      setRating(result.rating); // rodom skaičių iš duomenų bazės, nes tuo metu galėjo spausti ir kiti
-      setRated(true);
+      // Rodom skaičių iš duomenų bazės, nes tuo metu galėjo spausti ir kiti
+      setVote(await api(`/events/${event._id}/rate`, { method: rated ? 'DELETE' : 'POST' }));
     } catch (err) {
       setError(err.message);
-      if (err.status === 409) setRated(true); // jau įvertinta, pvz. kitame skirtuke
     }
-    setSending(false);
   }
 
   return (
@@ -47,11 +42,10 @@ export default function EventCard({ event, featured }) {
         </div>
         <div className="event-rating">
           <span aria-live="polite">{rating}</span>
-          <button
-            type="button" className="star" onClick={handleRate} disabled={sending || rated}
-            aria-label={rated ? `Renginys „${event.title}“ jau įvertintas` : `Įvertinti renginį „${event.title}“`}
-          >
-            {rated ? '★' : '☆'}
+          <button type="button" className="star" aria-pressed={rated} aria-label={`Įvertinti renginį „${event.title}“`} onClick={handleRate}>
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+              <path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35L2.77 9.51l6.38-.93z" />
+            </svg>
           </button>
         </div>
       </div>

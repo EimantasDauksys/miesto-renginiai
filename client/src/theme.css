@@ -162,6 +162,7 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -311,30 +312,41 @@ h2 {
   }
 }
 
-/* Vertinimo žvaigždutė. 48px - kad telefone būtų lengva pataikyti pirštu. */
+/* Vertinimo žvaigždutė: tuščia - dar neįvertinta, auksinė - įvertinta.
+   Mygtukas didesnis už piešinį (48px), kad telefone būtų lengva pataikyti pirštu. */
 .star {
+  display: grid;
+  place-items: center;
   width: 48px;
   height: 48px;
-  font-size: 1.75rem;
-  line-height: 1;
-  color: var(--bs-primary);
+  padding: 0;
   background: none;
-  border: 1px solid var(--bs-border-color);
+  border: 0;
   border-radius: 50%;
-  transition: transform 0.15s;
 }
 
-.star:disabled {
-  color: var(--on-primary);
-  background: var(--bs-primary);
+.star svg {
+  overflow: visible;
+  fill: transparent;
+  stroke: var(--bs-primary);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transition: fill 0.2s, transform 0.2s;
 }
 
-.star:hover {
-  border-color: var(--bs-primary);
+.star:hover svg {
+  transform: scale(1.12);
 }
 
-.star:active {
-  transform: scale(1.25);
+.star[aria-pressed='true'] svg {
+  fill: var(--bs-primary);
+  animation: star-pop 0.35s;
+}
+
+@keyframes star-pop {
+  40% {
+    transform: scale(1.45) rotate(-14deg);
+  }
 }
 
 /* Paieška: plokštė, užlipanti ant nuotraukos apačios */
