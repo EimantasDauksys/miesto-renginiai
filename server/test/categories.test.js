@@ -44,6 +44,7 @@ test('kategoriją prideda tik administratorius', async () => {
   assert.equal((await send('POST', admin, '', { name: '' })).status, 400);
   assert.equal((await send('POST', admin, '', kinas)).status, 201);
   assert.equal((await send('POST', admin, '', kinas)).status, 409); // tokia jau yra
+  assert.equal((await send('POST', admin, '', { name: ' kinas ' })).status, 409); // ta pati, tik mažosiomis raidėmis
   assert.equal((await (await send('GET', null)).json()).length, 1); // sąrašą mato visi
 });
 
