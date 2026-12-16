@@ -1,0 +1,76 @@
+// Renginių testai
+import assert from 'node:assert/strict';
+import { readFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import app from '../src/app.js';
+import { UPLOAD_DIR } from '../src/middleware/upload.js';
+import Category from '../src/models/Category.js';
+import Event from '../src/models/Event.js';
+import User from '../src/models/User.js';
+
+let server, base, url, admin, user, category;
+
+before(async () => {
+  process.env.JWT_SECRET = 'testas';
+  await mongoose.connect('mongodb://127.0.0.1:27017/miesto_renginiai_test_renginiai');
+  await mongoose.connection.dropDatabase();
+  admin = await User.create({ name: 'Admin', email: 'a@test.lt', passwordHash: 'x', role: 'admin' });
+  user = await User.create({ name: 'Jonas', email: 'j@test.lt', passwordHash: 'x' });
+  category = await Category.create({ name: 'Koncertas' });
+  server = app.listen(0);
+  base = `http://localhost:${server.address().port}`;
+  url = `${base}/api/events`;
+});
+
+after(async () => {
+  // Ištrinam testų metu įkeltas nuotraukas
+  for (const { photo } of await Event.find()) await rm(path.join(UPLOAD_DIR, photo), { force: true });
+  await mongoose.connection.dropDatabase();
+  await mongoose.disconnect();
+  server.close();
+});
+
+// Užpildyta renginio forma. "changes" pakeičia pasirinktus laukus.
+const form = (changes = {}, photo = new Blob(['nuotrauka'], { type: 'image/png' })) => {
+  const data = new FormData();
+  const fields = { title: 'Žiemos koncertas', category: category.id, date: '2099-01-01T18:00:00Z', place: 'Rotušė', ...changes };
+  for (const [key, value] of Object.entries(fields)) data.append(key, value);
+  if (photo) data.append('photo', photo, 'foto.png');
+  return data;
+};
+const send = (method, who, path = '', body) => fetch(url + path, {
+  method,
+  headers: who ? { Authorization: `Bearer ${jwt.sign({ id: who._id }, 'testas')}` } : {},
+  body,
+});
+
+test('blogai užpildytas renginys neįrašomas', async () => {
+  assert.equal((await send('POST', null, '', form())).status, 401);
+
+  const blank = await send('POST', user, '', form({ title: '', category: 'x', date: 'x', place: '' }, null));
+  assert.equal(blank.status, 400);
+  assert.deepEqual(Object.keys((await blank.json()).errors).sort(), ['category', 'date', 'photo', 'place', 'title']);
+
+  assert.equal((await send('POST', user, '', form({ date: '2020-01-01' }))).status, 400); // praėjęs laikas
+  assert.equal((await send('POST', user, '', form({ category: user.id }))).status, 400); // nėra kategorijos
+  assert.equal((await send('POST', user, '', form({}, new Blob(['<script>'], { type: 'text/html' })))).status, 400); // ne nuotrauka
+  assert.equal((await send('POST', user, '', form({}, new Blob([Buffer.alloc(6 * 1024 * 1024)], { type: 'image/png' })))).status, 400); // per didelė
+  assert.equal(await Event.countDocuments(), 0);
+});
+
+test('vartotojo renginys laukia patvirtinimo, administratoriaus - rodomas iš karto', async () => {
+  const res = await send('POST', user, '', form({ status: 'approved', author: admin.id }));
+  assert.equal(res.status, 201);
+  const event = await res.json();
+  assert.equal(event.status, 'pending'); // pats sau patvirtinti negali
+  assert.equal(event.author, user.id); // svetimu vardu paskelbti negali
+
+  const photo = await fetch(`${base}/uploads/${event.photo}`);
+  assert.equal(await photo.text(), 'nuotrauka');
+  assert.equal(await readFile(path.join(UPLOAD_DIR, event.photo), 'utf8'), 'nuotrauka');
+
+  assert.equal((await (await send('POST', admin, '', form())).json()).status, 'approved');
+});

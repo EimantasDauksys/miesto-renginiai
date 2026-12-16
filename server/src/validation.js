@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+
 // Duomenų tikrinimas prieš įrašant į duomenų bazę.
 // Funkcijos grąžina klaidų objektą { laukas: 'klaidos tekstas' }. Tuščias objektas - klaidų nėra.
 
@@ -15,5 +17,14 @@ export function validateRegister({ name, email, password }) {
   if (typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
     errors.password = 'Slaptažodis turi būti nuo 8 iki 72 simbolių';
   }
+  return errors;
+}
+
+export function validateEvent({ title, category, date, place }) {
+  const errors = {};
+  if (!isText(title, 3, 150)) errors.title = 'Pavadinimas turi būti nuo 3 iki 150 simbolių';
+  if (!mongoose.isValidObjectId(category)) errors.category = 'Pasirinkite kategoriją';
+  if (!isText(date, 1, 50) || Number.isNaN(Date.parse(date))) errors.date = 'Nurodykite datą ir laiką';
+  if (!isText(place, 2, 150)) errors.place = 'Vieta turi būti nuo 2 iki 150 simbolių';
   return errors;
 }
